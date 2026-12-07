@@ -11,6 +11,32 @@ router.use(authenticate, requireAdmin);
 
 router.get("/overview", wrap(async (_req, res) => res.json(await service.overview())));
 
+const statsService = require("./stats.service");
+router.get(
+  "/stats",
+  validate(
+    z
+      .object({
+        from: z.coerce.date(),
+        to: z.coerce.date(),
+        tz: z
+          .string()
+          .default("Africa/Libreville")
+          .refine((v) => {
+            try {
+              new Intl.DateTimeFormat("en", { timeZone: v });
+              return true;
+            } catch {
+              return false;
+            }
+          }, "invalidTimezone"),
+      })
+      .refine((q) => q.to > q.from && q.to - q.from <= 366 * 86400000, { message: "invalidPeriod", path: ["to"] }),
+    "query"
+  ),
+  wrap(async (req, res) => res.json(await statsService.stats(req.validQuery)))
+);
+
 const listQuery = z.object({
   status: z.enum(Object.values(STRUCTURE_STATUS)).optional(),
   q: z.string().trim().max(80).optional(),
@@ -26,7 +52,10 @@ router.get(
 
 router.get(
   "/structures/:id",
-  wrap(async (req, res) => res.json({ structure: await service.getStructure(req.params.id) }))
+  wrap(async (req, res) => {
+    const structure = await service.getStructure(req.params.id);
+    res.json({ structure, activity: await statsService.structureActivity(structure._id) });
+  })
 );
 
 const reason = z.object({ reason: z.string().trim().min(3, "required").max(500) });
