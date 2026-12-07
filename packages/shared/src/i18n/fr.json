@@ -154,7 +154,9 @@
     "INVENTORY_STALE": "Le stock a changé pendant le comptage.",
     "NOTHING_COUNTED": "Comptez au moins un produit.",
     "CUSTOMER_REQUIRED": "Choisissez ou saisissez un client.",
-    "OVERPAYMENT": "Le montant dépasse la dette du client."
+    "OVERPAYMENT": "Le montant dépasse la dette du client.",
+    "TAB_CLOSED": "Cette note est déjà fermée (payée ou annulée).",
+    "TAB_EMPTY": "La note est vide : ajoutez une consommation."
   },
   "catalog": {
     "NATURE": {

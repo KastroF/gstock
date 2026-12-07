@@ -43,6 +43,8 @@ const structureSchema = new mongoose.Schema(
     suspensionReason: String,
     settings: {
       stockMode: { type: String, enum: ["REALTIME", "PERIODIC"], default: "REALTIME" },
+      // Tables et salons (bar, restaurant) : liste libre, dans l'ordre choisi.
+      tables: { type: [String], default: [] },
       priceRounding: { type: Number, enum: [0, 5, 25, 50, 100], default: 25 },
       defaultMarginMethod: {
         type: String,

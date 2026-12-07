@@ -52,6 +52,9 @@ const saleSchema = new mongoose.Schema(
     // Saisie hors connexion, envoyée plus tard par la file d'attente du téléphone.
     offline: { type: Boolean, default: false },
     inventoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Inventory" },
+    // Vente issue d'une note de table.
+    tabId: { type: mongoose.Schema.Types.ObjectId, ref: "Tab" },
+    tableLabel: String,
     idempotencyKey: { type: String, required: true },
     soldBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },

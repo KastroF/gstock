@@ -12,6 +12,76 @@ const { weightedAverageCost } = require("@gstock/shared");
 const round2 = (n) => Math.round(n * 100) / 100;
 
 /**
+ * Sort une ligne du stock (vente ou consommation d'une note de table).
+ *  - En ligne : jamais de stock négatif (R-30) → INSUFFICIENT_STOCK.
+ *  - Hors connexion : ce qui dépasse devient un écart à régulariser.
+ * Renvoie la ligne figée (prix, coût), le mouvement et l'écart éventuel.
+ */
+async function takeLine(session, structureId, l, i, offline) {
+  // Relu à chaque ligne : deux lignes du même produit se cumulent.
+  const p = await Product.findOne({ _id: l.productId, structureId }).session(session);
+  if (!p) throw new AppError(400, ERROR_CODES.VALIDATION_FAILED, { fields: { [`lines.${i}.productId`]: "unknownOption" } });
+  if (!p.active) throw new AppError(409, ERROR_CODES.PRODUCT_ARCHIVED, { productId: l.productId, productName: p.name });
+  const pk = p.packagings.id(l.packagingId);
+  if (!pk || !pk.active) throw new AppError(400, ERROR_CODES.VALIDATION_FAILED, { fields: { [`lines.${i}.packagingId`]: "unknownPackaging" } });
+  if (!pk.sellable) throw new AppError(409, ERROR_CODES.NOT_SELLABLE, { productId: l.productId, productName: p.name });
+  const unitPrice = l.unitPrice ?? pk.salePrice;
+  if (unitPrice == null) throw new AppError(409, ERROR_CODES.PRICE_REQUIRED, { productId: l.productId, productName: p.name });
+
+  const qtyBase = l.qty * pk.qtyInBase;
+  const available = p.stock.qtyBase;
+  let taken = qtyBase;
+  if (available < qtyBase) {
+    if (!offline) {
+      throw new AppError(409, ERROR_CODES.INSUFFICIENT_STOCK, { productId: l.productId, productName: p.name, available, needed: qtyBase, baseUnit: p.baseUnit.label });
+    }
+    taken = available;
+  }
+  const cost = p.stock.avgCostBase || 0;
+  if (taken > 0) {
+    const res = await Product.updateOne(
+      { _id: p._id, structureId, "stock.qtyBase": { $gte: taken } },
+      { $inc: { "stock.qtyBase": -taken, version: 1 }, $set: { "stock.initialized": true } },
+      { session }
+    );
+    // Lu puis écrit dans la même transaction : un conflit relance la transaction.
+    if (res.modifiedCount !== 1) throw new AppError(409, ERROR_CODES.INSUFFICIENT_STOCK, { productId: l.productId, productName: p.name });
+  }
+  return {
+    line: {
+      productId: p._id,
+      productName: p.name,
+      packagingId: pk._id,
+      packagingLabel: pk.isBase ? p.baseUnit.label : pk.label,
+      qty: l.qty,
+      qtyInBase: pk.qtyInBase,
+      qtyBase,
+      unitPrice,
+      catalogPrice: pk.salePrice,
+      lineTotal: unitPrice * l.qty,
+      unitCostBase: cost,
+      cogs: round2(qtyBase * cost),
+      shortageBase: qtyBase - taken,
+    },
+    move: taken > 0 ? { productId: p._id, qtyBase: -taken, packagingId: pk._id, packagingQty: l.qty, unitCostBase: cost, balanceAfter: available - taken } : null,
+    gap: qtyBase > taken ? { productId: p._id, productName: p.name, baseUnitLabel: p.baseUnit.label, missingBase: qtyBase - taken, unitCostBase: cost } : null,
+  };
+}
+
+/** Remet en stock ce qui était réellement sorti (annulation, retrait d'une note de table). */
+async function restockLine(session, structureId, userId, l, ref, reason) {
+  const back = l.qtyBase - (l.shortageBase || 0);
+  if (back <= 0) return;
+  const p = await Product.findOne({ _id: l.productId, structureId }).session(session);
+  const avg = weightedAverageCost({ stockQty: p.stock.qtyBase, stockCost: p.stock.avgCostBase, inQty: back, inCost: l.unitCostBase });
+  await Product.updateOne({ _id: p._id, structureId }, { $inc: { "stock.qtyBase": back, version: 1 }, $set: { "stock.avgCostBase": avg } }, { session });
+  await StockMovement.create(
+    [{ structureId, productId: p._id, type: "SALE_CANCEL", qtyBase: back, packagingId: l.packagingId, packagingQty: l.qty, unitCostBase: l.unitCostBase, balanceAfter: p.stock.qtyBase + back, refType: ref.type, refId: ref.id, reason, by: userId }],
+    { session }
+  );
+}
+
+/**
  * Enregistre une vente. Tout est recalculé ici (totaux, coût, marge).
  *  - En ligne : le stock ne devient jamais négatif (R-30) ; si un produit
  *    manque, toute la vente est refusée avec INSUFFICIENT_STOCK.
@@ -29,57 +99,10 @@ async function create(structureId, userId, body) {
       const gaps = [];
 
       for (const [i, l] of body.lines.entries()) {
-        // Relu à chaque ligne : deux lignes du même produit se cumulent.
-        const p = await Product.findOne({ _id: l.productId, structureId }).session(session);
-        if (!p) throw new AppError(400, ERROR_CODES.VALIDATION_FAILED, { fields: { [`lines.${i}.productId`]: "unknownOption" } });
-        if (!p.active) throw new AppError(409, ERROR_CODES.PRODUCT_ARCHIVED, { productId: l.productId, productName: p.name });
-        const pk = p.packagings.id(l.packagingId);
-        if (!pk || !pk.active) throw new AppError(400, ERROR_CODES.VALIDATION_FAILED, { fields: { [`lines.${i}.packagingId`]: "unknownPackaging" } });
-        if (!pk.sellable) throw new AppError(409, ERROR_CODES.NOT_SELLABLE, { productId: l.productId, productName: p.name });
-        const unitPrice = l.unitPrice ?? pk.salePrice;
-        if (unitPrice == null) throw new AppError(409, ERROR_CODES.PRICE_REQUIRED, { productId: l.productId, productName: p.name });
-
-        const qtyBase = l.qty * pk.qtyInBase;
-        const available = p.stock.qtyBase;
-        let taken = qtyBase;
-        if (available < qtyBase) {
-          if (!body.offline) {
-            throw new AppError(409, ERROR_CODES.INSUFFICIENT_STOCK, { productId: l.productId, productName: p.name, available, needed: qtyBase, baseUnit: p.baseUnit.label });
-          }
-          taken = available;
-        }
-        const cost = p.stock.avgCostBase || 0;
-        if (taken > 0) {
-          const res = await Product.updateOne(
-            { _id: p._id, structureId, "stock.qtyBase": { $gte: taken } },
-            { $inc: { "stock.qtyBase": -taken, version: 1 }, $set: { "stock.initialized": true } },
-            { session }
-          );
-          // Lu puis écrit dans la même transaction : un conflit relance la transaction.
-          if (res.modifiedCount !== 1) throw new AppError(409, ERROR_CODES.INSUFFICIENT_STOCK, { productId: l.productId, productName: p.name });
-        }
-        const lineTotal = unitPrice * l.qty;
-        lines.push({
-          productId: p._id,
-          productName: p.name,
-          packagingId: pk._id,
-          packagingLabel: pk.isBase ? p.baseUnit.label : pk.label,
-          qty: l.qty,
-          qtyInBase: pk.qtyInBase,
-          qtyBase,
-          unitPrice,
-          catalogPrice: pk.salePrice,
-          lineTotal,
-          unitCostBase: cost,
-          cogs: round2(qtyBase * cost),
-          shortageBase: qtyBase - taken,
-        });
-        if (taken > 0) {
-          moves.push({ productId: p._id, qtyBase: -taken, packagingId: pk._id, packagingQty: l.qty, unitCostBase: cost, balanceAfter: available - taken });
-        }
-        if (qtyBase > taken) {
-          gaps.push({ productId: p._id, productName: p.name, baseUnitLabel: p.baseUnit.label, missingBase: qtyBase - taken, unitCostBase: cost });
-        }
+        const r = await takeLine(session, structureId, l, i, body.offline);
+        lines.push(r.line);
+        if (r.move) moves.push(r.move);
+        if (r.gap) gaps.push(r.gap);
       }
 
       const subtotal = lines.reduce((a, l) => a + l.lineTotal, 0);
@@ -164,17 +187,7 @@ async function cancel(structureId, userId, id, reason) {
     if (sale.payment.customerId && sale.payment.credited > 0) {
       await customers.applyEntry(session, structureId, sale.payment.customerId, -sale.payment.credited, { type: "SALE_CANCEL", saleId: sale._id, saleNumber: sale.number, note: reason, by: userId });
     }
-    for (const l of sale.lines) {
-      const back = l.qtyBase - (l.shortageBase || 0);
-      if (back <= 0) continue;
-      const p = await Product.findOne({ _id: l.productId, structureId }).session(session);
-      const avg = weightedAverageCost({ stockQty: p.stock.qtyBase, stockCost: p.stock.avgCostBase, inQty: back, inCost: l.unitCostBase });
-      await Product.updateOne({ _id: p._id, structureId }, { $inc: { "stock.qtyBase": back, version: 1 }, $set: { "stock.avgCostBase": avg } }, { session });
-      await StockMovement.create(
-        [{ structureId, productId: p._id, type: "SALE_CANCEL", qtyBase: back, packagingId: l.packagingId, packagingQty: l.qty, unitCostBase: l.unitCostBase, balanceAfter: p.stock.qtyBase + back, refType: "Sale", refId: sale._id, reason, by: userId }],
-        { session }
-      );
-    }
+    for (const l of sale.lines) await restockLine(session, structureId, userId, l, { type: "Sale", id: sale._id }, reason);
     // Les écarts nés de cette vente n'ont plus d'objet.
     await StockGap.updateMany({ structureId, saleId: sale._id, status: "OPEN" }, { $set: { status: "CANCELLED" } }, { session });
     await AuditLog.create([{ structureId, actorId: userId, action: "SALE_CANCEL", entity: "Sale", entityId: sale._id, data: { reason, total: sale.total } }], { session });
@@ -270,4 +283,4 @@ async function resolveGap(structureId, userId, id, { resolution, note }) {
   return g;
 }
 
-module.exports = { create, cancel, list, get, summary, listGaps, resolveGap };
+module.exports = { create, cancel, list, get, summary, listGaps, resolveGap, takeLine, restockLine };

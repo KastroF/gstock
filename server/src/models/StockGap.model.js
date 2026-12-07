@@ -12,7 +12,10 @@ const stockGapSchema = new mongoose.Schema(
     productId: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
     productName: { type: String, required: true },
     baseUnitLabel: String,
-    saleId: { type: mongoose.Schema.Types.ObjectId, ref: "Sale", required: true },
+    // Vente d'origine ; pour une note de table, rattachée au paiement de la note.
+    saleId: { type: mongoose.Schema.Types.ObjectId, ref: "Sale" },
+    tabId: { type: mongoose.Schema.Types.ObjectId, ref: "Tab" },
+    tabLineId: String,
     saleNumber: String,
     missingBase: { type: Number, required: true, min: 1 },
     unitCostBase: Number,
