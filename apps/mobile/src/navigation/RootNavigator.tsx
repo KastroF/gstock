@@ -1,8 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Logo } from '../components/ui';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useSession } from '../store/session';
-import { colors } from '../theme/tokens';
+import { colors, font } from '../theme/tokens';
 import LanguageScreen from '../screens/LanguageScreen';
 import WelcomeScreen from '../screens/WelcomeScreen';
 import LoginScreen from '../screens/LoginScreen';
@@ -65,8 +66,10 @@ export default function RootNavigator() {
   const { ready, language, user } = useSession();
   if (!ready) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink }}>
-        <ActivityIndicator color={colors.lime} />
+      // Prolonge l'écran de démarrage natif (même fond, même logo) le temps de rouvrir la session.
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.violet, gap: 6 }}>
+        <Logo size={160} animated />
+        <Text style={[{ color: '#fff', fontSize: 34, letterSpacing: 0.5 }, font.heavy]}>G-STOCK</Text>
       </View>
     );
   }

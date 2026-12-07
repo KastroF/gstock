@@ -6,4 +6,11 @@
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     </style>
 
+    <!-- Thème de l activité : le fond violet + logo reste visible jusqu au premier écran de l app. -->
+    <style name="SplashTheme" parent="AppTheme">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+        <item name="android:statusBarColor">@color/brand_violet</item>
+        <item name="android:navigationBarColor">@color/brand_violet</item>
+    </style>
+
 </resources>
