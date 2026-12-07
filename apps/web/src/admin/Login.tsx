@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { errorMessage, login } from "../api";
+import { errorMessage, homeOf, login } from "../api";
 import Logo from "./Logo";
 
 export default function Login() {
@@ -15,8 +15,8 @@ export default function Login() {
     setBusy(true);
     setError("");
     try {
-      await login(phone, password);
-      navigate("/admin", { replace: true });
+      const s = await login(phone, password);
+      navigate(homeOf(s), { replace: true });
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -30,9 +30,10 @@ export default function Login() {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Logo />
           <strong style={{ fontSize: 20 }}>G-STOCK</strong>
-          <span style={{ color: "var(--muted-2)", fontWeight: 600, fontSize: 13 }}>administration</span>
+          <span style={{ color: "var(--muted-2)", fontWeight: 600, fontSize: 13 }}>espace web</span>
         </div>
         <h1 style={{ margin: 0, fontSize: 26, fontWeight: 800 }}>Connexion</h1>
+        <p style={{ margin: 0, color: "var(--muted-2)", fontSize: 14 }}>Commerçants : mêmes numéro et mot de passe que dans l'application.</p>
         <div className="field">
           <label htmlFor="phone">Numéro de téléphone</label>
           <input id="phone" className="input num" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="username" inputMode="tel" required />

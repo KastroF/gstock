@@ -169,6 +169,18 @@ function Detail({ s, busy, notice, run }: { s: Structure; busy: boolean; notice:
     dialog.current?.showModal();
   };
   const reviewable = s.status === "PENDING" || s.status === "INFO_REQUESTED";
+  const [activity, setActivity] = useState<{ products: number; sales30d: number; lastSaleAt: string | null } | null>(null);
+  useEffect(() => {
+    setActivity(null);
+    if (reviewable) return;
+    let live = true;
+    api<{ activity: { products: number; sales30d: number; lastSaleAt: string | null } }>(`/admin/structures/${s._id}`)
+      .then((r) => live && setActivity(r.activity))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [s._id, reviewable]);
 
   return (
     <section className="card" style={{ padding: 24, display: "flex", flexDirection: "column", gap: 20 }}>
@@ -190,6 +202,14 @@ function Detail({ s, busy, notice, run }: { s: Structure; busy: boolean; notice:
           <Item label="Description" value={s.description || "—"} />
         </div>
       </dl>
+
+      {activity && (
+        <div style={{ borderRadius: 18, background: "var(--lilac)", padding: 16, display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }} aria-label="Activité">
+          <Item label="Produits" value={<span className="num">{activity.products}</span>} />
+          <Item label="Ventes (30 jours)" value={<span className="num">{activity.sales30d}</span>} />
+          <Item label="Dernière vente" value={activity.lastSaleAt ? fmtDate(activity.lastSaleAt) : "Aucune"} />
+        </div>
+      )}
 
       {s.infoRequest?.message && (
         <div style={{ borderRadius: 18, background: "var(--paper)", padding: 16, display: "flex", flexDirection: "column", gap: 6, fontSize: 14 }}>

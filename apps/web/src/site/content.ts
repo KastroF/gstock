@@ -79,7 +79,7 @@ export const content = {
       store2: "App Store",
       soon: "Bientôt disponible",
     },
-    footer: { rights: "G-STOCK · Gestion commerciale intelligente", admin: "Espace administration" },
+    footer: { rights: "G-STOCK · Gestion commerciale intelligente", admin: "Espace web (commerçants et admin)" },
   },
   ar: {
     nav: { features: "الميزات", how: "كيف يعمل", field: "في الميدان", cta: "إنشاء متجري", lang: "Français" },
@@ -158,6 +158,6 @@ export const content = {
       store2: "App Store",
       soon: "قريبًا",
     },
-    footer: { rights: "G‑STOCK · إدارة تجارية ذكية", admin: "مساحة الإدارة" },
+    footer: { rights: "G‑STOCK · إدارة تجارية ذكية", admin: "المساحة على الويب (التجار والإدارة)" },
   },
 };

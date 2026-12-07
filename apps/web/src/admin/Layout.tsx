@@ -7,6 +7,7 @@ export default function Layout() {
   const user = session.get()?.user;
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexWrap: "wrap" }}>
+      <a href="#contenu" className="skip-link">Aller au contenu</a>
       <aside style={{ flex: "1 1 232px", maxWidth: "100%", background: "var(--ink)", color: "#fff", padding: "28px 18px", display: "flex", flexDirection: "column", gap: 28 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "0 8px" }}>
           <Logo />
@@ -14,7 +15,10 @@ export default function Layout() {
             G-STOCK <span style={{ fontWeight: 600, color: "#bdb3e0", fontSize: 13 }}>admin</span>
           </span>
         </div>
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <nav aria-label="Navigation principale" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <NavLink to="/admin/statistiques" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
+            Statistiques
+          </NavLink>
           <NavLink to="/admin/demandes" className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}>
             Commerces
           </NavLink>
@@ -33,7 +37,7 @@ export default function Layout() {
           </button>
         </div>
       </aside>
-      <main style={{ flex: "999 1 560px", minWidth: 0, padding: "32px clamp(16px, 3vw, 40px)" }}>
+      <main id="contenu" tabIndex={-1} style={{ flex: "999 1 560px", minWidth: 0, padding: "32px clamp(16px, 3vw, 40px)" }}>
         <Outlet />
       </main>
     </div>

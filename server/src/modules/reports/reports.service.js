@@ -134,7 +134,8 @@ async function dashboard(structureId, { from, to, tz }) {
     expensesByCategory: byCategory.map((x) => ({ categoryCode: x._id, amount: x.amount, count: x.count })),
     byPayment: Object.fromEntries(byPayment.map((b) => [b._id, { amount: b.amount, count: b.count }])),
     stock: {
-      value: round(products.reduce((a, p) => a + p.stock.qtyBase * (p.stock.avgCostBase || 0), 0)),
+      // Même arrondi que la fiche produit (par produit), pour que les totaux se recoupent au franc près.
+      value: products.reduce((a, p) => a + round(p.stock.qtyBase * (p.stock.avgCostBase || 0)), 0),
       products: products.length,
       outOfStock: products.filter((p) => p.stock.initialized && p.stock.qtyBase === 0).length,
       lowStock: toRestock.length,
