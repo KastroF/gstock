@@ -1,0 +1,100 @@
+{
+  "common": {
+    "appName": "G-STOCK",
+    "continue": "متابعة",
+    "back": "رجوع",
+    "cancel": "إلغاء",
+    "save": "حفظ",
+    "logout": "تسجيل الخروج",
+    "retry": "إعادة المحاولة",
+    "loading": "جارٍ التحميل…",
+    "currency": "ف",
+    "optional": "اختياري"
+  },
+  "language": {
+    "title": "اختر لغتك",
+    "subtitle": "يمكنك تغييرها لاحقًا من الإعدادات.",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "welcome": {
+    "tagline": "منتجاتك ومخزونك ومبيعاتك وأرباحك، من هاتفك.",
+    "signUp": "إنشاء متجري",
+    "signIn": "لدي حساب بالفعل"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "phone": "رقم الهاتف",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "noAccount": "ليس لديك حساب؟ أنشئ متجرك"
+  },
+  "register": {
+    "title": "إنشاء متجري",
+    "stepOwner": "أنت",
+    "stepBusiness": "متجرك",
+    "stepOf": "الخطوة {{current}} من {{total}}",
+    "fullName": "الاسم الكامل للمسؤول",
+    "phone": "رقم الهاتف",
+    "phoneHint": "سيكون هذا الرقم معرّف الدخول الخاص بك.",
+    "password": "كلمة المرور",
+    "passwordHint": "6 أحرف على الأقل.",
+    "businessName": "اسم المتجر",
+    "businessType": "نوع النشاط",
+    "businessTypeOther": "حدّد النوع",
+    "district": "الحي",
+    "city": "المدينة",
+    "description": "الوصف",
+    "descriptionHint": "ماذا تبيع، ومنذ متى…",
+    "submit": "إرسال طلبي"
+  },
+  "businessTypes": {
+    "EPICERIE": "بقالة",
+    "SUPERETTE": "متجر صغير",
+    "BOUTIQUE": "محل",
+    "RESTAURANT": "مطعم",
+    "BAR": "حانة",
+    "SNACK": "مطعم وجبات خفيفة",
+    "BOITE_DE_NUIT": "ملهى ليلي",
+    "AUTRE": "أخرى"
+  },
+  "pending": {
+    "PENDING_title": "تم إرسال الطلب",
+    "PENDING_body": "متجرك قيد المراجعة من فريق G-STOCK. سيصلك إشعار فور تفعيله.",
+    "INFO_REQUESTED_title": "معلومات مطلوبة",
+    "INFO_REQUESTED_body": "يحتاج فريق G-STOCK إلى توضيحات قبل الموافقة على متجرك.",
+    "REJECTED_title": "تم رفض الطلب",
+    "REJECTED_body": "لم يتم قبول طلبك.",
+    "SUSPENDED_title": "الحساب موقوف",
+    "SUSPENDED_body": "تم إيقاف الوصول إلى متجرك. تواصل مع فريق G-STOCK.",
+    "adminMessage": "رسالة الفريق",
+    "reason": "السبب",
+    "answer": "ردك",
+    "sendAnswer": "إرسال الرد",
+    "refresh": "تحديث",
+    "submittedOn": "أُرسل في {{date}}"
+  },
+  "home": {
+    "hello": "مرحبًا، {{name}}",
+    "comingSoon": "متجرك مفعّل. وحدات المنتجات والمخزون والمبيعات قادمة في الإصدارات القادمة."
+  },
+  "errors": {
+    "VALIDATION_FAILED": "بعض الحقول ناقصة أو غير صحيحة.",
+    "PHONE_TAKEN": "هذا الرقم مستخدم بالفعل في حساب آخر.",
+    "INVALID_PHONE": "رقم الهاتف غير صالح.",
+    "INVALID_CREDENTIALS": "الرقم أو كلمة المرور غير صحيحة.",
+    "UNAUTHENTICATED": "يرجى تسجيل الدخول مجددًا.",
+    "TOKEN_EXPIRED": "انتهت الجلسة. يرجى تسجيل الدخول مجددًا.",
+    "FORBIDDEN": "لا تملك صلاحية هذا الإجراء.",
+    "ACCOUNT_PENDING": "لم تتم الموافقة على متجرك بعد.",
+    "ACCOUNT_SUSPENDED": "حسابك موقوف.",
+    "ACCOUNT_REJECTED": "تم رفض طلبك.",
+    "NOT_FOUND": "العنصر غير موجود.",
+    "INVALID_TRANSITION": "هذا الإجراء لم يعد ممكنًا لهذا الطلب.",
+    "TOO_MANY_REQUESTS": "محاولات كثيرة. أعد المحاولة بعد بضع دقائق.",
+    "INTERNAL": "حدث خطأ. أعد المحاولة.",
+    "NETWORK": "لا يوجد اتصال بالإنترنت.",
+    "required": "حقل إلزامي",
+    "passwordTooShort": "6 أحرف على الأقل"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "gstock",
+  "private": true,
+  "description": "G-STOCK — gestion commerciale, stock et rentabilité (monorepo)",
+  "workspaces": [
+    "server",
+    "apps/web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "server:dev": "npm run dev --workspace server",
+    "server:test": "npm test --workspace server",
+    "web:dev": "npm run dev --workspace apps/web",
+    "start": "npm start --workspace server"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,50 @@
+import React from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useSession } from '../store/session';
+import { colors } from '../theme/tokens';
+import LanguageScreen from '../screens/LanguageScreen';
+import WelcomeScreen from '../screens/WelcomeScreen';
+import LoginScreen from '../screens/LoginScreen';
+import RegisterScreen from '../screens/RegisterScreen';
+import PendingScreen from '../screens/PendingScreen';
+import HomeScreen from '../screens/HomeScreen';
+
+export type AuthStackParams = { Welcome: undefined; Login: undefined; Register: undefined };
+
+// Une seule pile typée : les écrans d'authentification y reçoivent leur `navigation`.
+type RootParams = AuthStackParams & { Language: undefined; Pending: undefined; Home: undefined };
+const Stack = createNativeStackNavigator<RootParams>();
+
+/**
+ * L'état de la session choisit la pile affichée :
+ *  pas de langue → choix de la langue ; pas de compte → accueil/inscription ;
+ *  compte non actif → suivi de la demande ; compte actif → espace commercial.
+ */
+export default function RootNavigator() {
+  const { ready, language, user } = useSession();
+  if (!ready) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink }}>
+        <ActivityIndicator color={colors.lime} />
+      </View>
+    );
+  }
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+      {!language ? (
+        <Stack.Screen name="Language" component={LanguageScreen} />
+      ) : !user ? (
+        <>
+          <Stack.Screen name="Welcome" component={WelcomeScreen} />
+          <Stack.Screen name="Login" component={LoginScreen} />
+          <Stack.Screen name="Register" component={RegisterScreen} />
+        </>
+      ) : user.status !== 'ACTIVE' ? (
+        <Stack.Screen name="Pending" component={PendingScreen} />
+      ) : (
+        <Stack.Screen name="Home" component={HomeScreen} />
+      )}
+    </Stack.Navigator>
+  );
+}

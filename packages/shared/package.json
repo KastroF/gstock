@@ -1,0 +1,8 @@
+{
+  "name": "@gstock/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Constantes, codes d'erreur, téléphone et traductions partagés (serveur, mobile, web)",
+  "main": "src/index.js",
+  "type": "commonjs"
+}

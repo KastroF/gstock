@@ -1,0 +1,58 @@
+:root {
+  --violet: #3b1e8f;
+  --ink: #1a0f3d;
+  --paper: #f7f5f0;
+  --surface: #ffffff;
+  --lilac: #ede8fa;
+  --line: #e6e1f2;
+  --muted: #4a4166;
+  --muted-2: #5b5378;
+  --lime: #c6f432;
+  --success: #127a4a;
+  --success-bg: #e3f4ea;
+  --success-ink: #0e5e39;
+  --warn-bg: #fdf0e1;
+  --warn-ink: #8a3f06;
+  --danger: #c2272d;
+  --danger-bg: #fbe5e6;
+  --danger-ink: #9b1d22;
+  font-family: Manrope, "IBM Plex Sans Arabic", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--violet); }
+.num { font-variant-numeric: tabular-nums; }
+
+.btn { height: 48px; padding: 0 20px; border-radius: 999px; border: none; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: var(--violet); color: #fff; }
+.btn-secondary { background: var(--surface); color: var(--violet); border: 1.5px solid #d9d2ee; }
+.btn-danger { background: var(--danger-bg); color: var(--danger-ink); }
+.btn-sm { height: 40px; padding: 0 14px; font-size: 13px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 700; }
+.input { height: 48px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); padding: 0 14px; outline: none; }
+.input:focus { border-color: var(--violet); }
+textarea.input { height: auto; min-height: 110px; padding: 12px 14px; resize: vertical; }
+
+.card { background: var(--surface); border-radius: 24px; }
+.badge { padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.badge-PENDING, .badge-INFO_REQUESTED { background: var(--warn-bg); color: var(--warn-ink); }
+.badge-APPROVED { background: var(--success-bg); color: var(--success-ink); }
+.badge-REJECTED, .badge-SUSPENDED { background: var(--danger-bg); color: var(--danger-ink); }
+.error { color: var(--danger-ink); background: var(--danger-bg); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; }
+
+.nav-link { height: 44px; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; color: #e4def7; text-decoration: none; font-size: 14px; font-weight: 600; }
+.nav-link.active { background: var(--violet); color: #fff; font-weight: 800; }
+.tab { padding: 8px 14px; border-radius: 999px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; }
+.tab.active { background: var(--violet); color: #fff; }
+.row { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; border: none; background: transparent; width: 100%; text-align: start; cursor: pointer; }
+.row:hover { background: #f4f1fb; }
+.row.active { background: var(--lilac); }
+.avatar { width: 40px; height: 40px; border-radius: 12px; background: var(--lilac); color: var(--violet); font-weight: 800; display: flex; align-items: center; justify-content: center; flex: none; }
+dialog { border: none; border-radius: 24px; padding: 24px; width: min(480px, 92vw); }
+dialog::backdrop { background: rgba(26, 15, 61, .45); }

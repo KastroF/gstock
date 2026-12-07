@@ -1,0 +1,100 @@
+{
+  "common": {
+    "appName": "G-STOCK",
+    "continue": "Continuer",
+    "back": "Retour",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "logout": "Se déconnecter",
+    "retry": "Réessayer",
+    "loading": "Chargement…",
+    "currency": "F",
+    "optional": "facultatif"
+  },
+  "language": {
+    "title": "Choisissez votre langue",
+    "subtitle": "Vous pourrez la changer plus tard dans les paramètres.",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "welcome": {
+    "tagline": "Vos produits, votre stock, vos ventes et vos bénéfices, depuis votre téléphone.",
+    "signUp": "Créer mon commerce",
+    "signIn": "J'ai déjà un compte"
+  },
+  "login": {
+    "title": "Connexion",
+    "phone": "Numéro de téléphone",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "noAccount": "Pas encore de compte ? Créer mon commerce"
+  },
+  "register": {
+    "title": "Créer mon commerce",
+    "stepOwner": "Vous",
+    "stepBusiness": "Votre commerce",
+    "stepOf": "Étape {{current}} sur {{total}}",
+    "fullName": "Nom et prénom du responsable",
+    "phone": "Numéro de téléphone",
+    "phoneHint": "Ce numéro sera votre identifiant de connexion.",
+    "password": "Mot de passe",
+    "passwordHint": "Au moins 6 caractères.",
+    "businessName": "Nom du commerce",
+    "businessType": "Type de commerce",
+    "businessTypeOther": "Précisez le type",
+    "district": "Quartier",
+    "city": "Ville",
+    "description": "Description",
+    "descriptionHint": "Ce que vous vendez, depuis quand…",
+    "submit": "Envoyer ma demande"
+  },
+  "businessTypes": {
+    "EPICERIE": "Épicerie",
+    "SUPERETTE": "Supérette",
+    "BOUTIQUE": "Boutique",
+    "RESTAURANT": "Restaurant",
+    "BAR": "Bar",
+    "SNACK": "Snack",
+    "BOITE_DE_NUIT": "Boîte de nuit",
+    "AUTRE": "Autre"
+  },
+  "pending": {
+    "PENDING_title": "Demande envoyée",
+    "PENDING_body": "Votre commerce est en cours de validation par l'équipe G-STOCK. Vous serez notifié dès qu'il sera activé.",
+    "INFO_REQUESTED_title": "Informations demandées",
+    "INFO_REQUESTED_body": "L'équipe G-STOCK a besoin de précisions avant de valider votre commerce.",
+    "REJECTED_title": "Demande refusée",
+    "REJECTED_body": "Votre demande n'a pas été acceptée.",
+    "SUSPENDED_title": "Compte suspendu",
+    "SUSPENDED_body": "L'accès à votre commerce est suspendu. Contactez l'équipe G-STOCK.",
+    "adminMessage": "Message de l'équipe",
+    "reason": "Motif",
+    "answer": "Votre réponse",
+    "sendAnswer": "Envoyer ma réponse",
+    "refresh": "Actualiser",
+    "submittedOn": "Envoyée le {{date}}"
+  },
+  "home": {
+    "hello": "Bonjour, {{name}}",
+    "comingSoon": "Votre commerce est actif. Les modules produits, stock et ventes arrivent dans les prochaines versions."
+  },
+  "errors": {
+    "VALIDATION_FAILED": "Certains champs sont incomplets ou incorrects.",
+    "PHONE_TAKEN": "Ce numéro est déjà utilisé par un compte.",
+    "INVALID_PHONE": "Ce numéro de téléphone n'est pas valide.",
+    "INVALID_CREDENTIALS": "Numéro ou mot de passe incorrect.",
+    "UNAUTHENTICATED": "Veuillez vous reconnecter.",
+    "TOKEN_EXPIRED": "Votre session a expiré. Veuillez vous reconnecter.",
+    "FORBIDDEN": "Vous n'avez pas accès à cette action.",
+    "ACCOUNT_PENDING": "Votre commerce n'est pas encore validé.",
+    "ACCOUNT_SUSPENDED": "Votre compte est suspendu.",
+    "ACCOUNT_REJECTED": "Votre demande a été refusée.",
+    "NOT_FOUND": "Élément introuvable.",
+    "INVALID_TRANSITION": "Cette action n'est plus possible pour cette demande.",
+    "TOO_MANY_REQUESTS": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "INTERNAL": "Une erreur est survenue. Réessayez.",
+    "NETWORK": "Pas de connexion internet.",
+    "required": "Champ obligatoire",
+    "passwordTooShort": "Au moins 6 caractères"
+  }
+}

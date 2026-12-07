@@ -1,0 +1,29 @@
+# Déploiement de l'API G-STOCK sur Render (monorepo npm workspaces).
+# `server` dépend de `@gstock/shared` (packages/shared), qui n'existe sur aucun
+# registre : l'installation doit partir de la racine du dépôt (rootDir: .).
+services:
+  - type: web
+    name: gstock-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: .
+    # N'installe que l'API (pas React Native ni le web).
+    buildCommand: npm ci --workspace server --include-workspace-root --omit=dev
+    startCommand: npm start --workspace server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Valeurs saisies dans le tableau de bord Render, jamais dans le dépôt.
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
