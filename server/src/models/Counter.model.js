@@ -10,14 +10,14 @@ counterSchema.index({ structureId: 1, key: 1 }, { unique: true });
 
 const Counter = mongoose.model("Counter", counterSchema);
 
-async function nextNumber(structureId, prefix, session) {
+async function nextNumber(structureId, prefix, session, pad = 4) {
   const year = new Date().getFullYear();
   const c = await Counter.findOneAndUpdate(
     { structureId, key: `${prefix}-${year}` },
     { $inc: { seq: 1 } },
     { upsert: true, new: true, session }
   );
-  return `${prefix}-${year}-${String(c.seq).padStart(4, "0")}`;
+  return `${prefix}-${year}-${String(c.seq).padStart(pad, "0")}`;
 }
 
 module.exports = Counter;

@@ -66,6 +66,9 @@ const ERROR_CODES = Object.freeze({
   INSUFFICIENT_STOCK: "INSUFFICIENT_STOCK",
   ALREADY_CANCELLED: "ALREADY_CANCELLED",
   PRODUCT_ARCHIVED: "PRODUCT_ARCHIVED",
+  PRICE_REQUIRED: "PRICE_REQUIRED",
+  NOT_SELLABLE: "NOT_SELLABLE",
+  INVALID_DISCOUNT: "INVALID_DISCOUNT",
   TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
   INTERNAL: "INTERNAL",
 });
@@ -110,7 +113,10 @@ function normalizePhone(input, countryCode = DEFAULT_COUNTRY_CODE) {
   return `+${cc}${national}`;
 }
 
+const PAYMENT_METHODS = Object.freeze(["CASH", "MOBILE_MONEY", "CARD", "CREDIT"]);
+
 module.exports = {
+  PAYMENT_METHODS,
   ...require("./pricing"),
   ...require("./catalog"),
   USER_ROLES,
