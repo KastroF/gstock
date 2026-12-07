@@ -34,10 +34,15 @@ const saleSchema = new mongoose.Schema(
     cogs: { type: Number, required: true },
     grossMargin: { type: Number, required: true },
     payment: {
-      method: { type: String, enum: PAYMENT_METHODS, required: true },
+      // NONE : ventes estimées à l'inventaire (moyen de paiement inconnu).
+      method: { type: String, enum: [...PAYMENT_METHODS, "NONE"], required: true },
       received: Number,
       change: Number,
+      customerId: { type: mongoose.Schema.Types.ObjectId, ref: "Customer" },
       customerName: String,
+      // Vente à crédit : payé tout de suite, et reste dû ajouté à la dette du client.
+      paidNow: Number,
+      credited: Number,
     },
     status: { type: String, enum: ["COMPLETED", "CANCELLED"], default: "COMPLETED" },
     cancelReason: String,
@@ -46,6 +51,7 @@ const saleSchema = new mongoose.Schema(
     source: { type: String, enum: ["REALTIME", "INVENTORY_ESTIMATE"], default: "REALTIME" },
     // Saisie hors connexion, envoyée plus tard par la file d'attente du téléphone.
     offline: { type: Boolean, default: false },
+    inventoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Inventory" },
     idempotencyKey: { type: String, required: true },
     soldBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },

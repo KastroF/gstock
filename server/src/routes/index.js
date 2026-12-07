@@ -13,6 +13,9 @@ merchant.use("/", require("../modules/catalog/catalog.routes"));
 merchant.use("/products", require("../modules/products/products.routes"));
 merchant.use("/supplies", require("../modules/supplies/supplies.routes"));
 merchant.use("/", require("../modules/sales/sales.routes"));
+merchant.use("/customers", require("../modules/customers/customers.routes"));
+merchant.use("/inventories", require("../modules/inventories/inventories.routes"));
+merchant.use("/settings", require("../modules/settings/settings.routes"));
 router.use("/v1", merchant);
 
 module.exports = router;

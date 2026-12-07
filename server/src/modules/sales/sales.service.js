@@ -4,6 +4,7 @@ const StockGap = require("../../models/StockGap.model");
 const StockMovement = require("../../models/StockMovement.model");
 const AuditLog = require("../../models/AuditLog.model");
 const { nextNumber } = require("../../models/Counter.model");
+const customers = require("../customers/customers.service");
 const { withTransaction } = require("../../lib/transaction");
 const { AppError, ERROR_CODES, notFound } = require("../../lib/errors");
 const { weightedAverageCost } = require("@gstock/shared");
@@ -85,11 +86,18 @@ async function create(structureId, userId, body) {
       if (body.discount > subtotal) throw new AppError(400, ERROR_CODES.INVALID_DISCOUNT, { fields: { discount: "INVALID_DISCOUNT" } });
       const total = subtotal - body.discount;
       const cogs = round2(lines.reduce((a, l) => a + l.cogs, 0));
-      const payment = { method: body.payment.method, customerName: body.payment.customerName };
+      const payment = { method: body.payment.method };
       if (body.payment.method === "CASH" && body.payment.received != null) {
         if (body.payment.received < total) throw new AppError(400, ERROR_CODES.VALIDATION_FAILED, { fields: { "payment.received": "INVALID_AMOUNT" } });
         payment.received = body.payment.received;
         payment.change = body.payment.received - total;
+      }
+      let customer = null;
+      if (body.payment.method === "CREDIT") {
+        customer = await customers.resolveForSale(session, structureId, body.payment);
+        const paidNow = body.payment.paidNow || 0;
+        if (paidNow > total) throw new AppError(400, ERROR_CODES.VALIDATION_FAILED, { fields: { "payment.paidNow": "INVALID_AMOUNT" } });
+        Object.assign(payment, { customerId: customer._id, customerName: customer.name, paidNow, credited: total - paidNow });
       }
 
       const [sale] = await Sale.create(
@@ -118,6 +126,9 @@ async function create(structureId, userId, body) {
           { session }
         );
       }
+      if (customer && payment.credited > 0) {
+        await customers.applyEntry(session, structureId, customer._id, payment.credited, { type: "CREDIT_SALE", saleId: sale._id, saleNumber: sale.number, by: userId });
+      }
       if (gaps.length) {
         await StockGap.insertMany(gaps.map((g) => ({ ...g, structureId, saleId: sale._id, saleNumber: sale.number })), { session });
       }
@@ -139,13 +150,19 @@ async function create(structureId, userId, body) {
 async function cancel(structureId, userId, id, reason) {
   return withTransaction(async (session) => {
     const sale = await Sale.findOneAndUpdate(
-      { _id: id, structureId, status: "COMPLETED" },
+      // Les ventes estimées d'un inventaire ne s'annulent pas une à une.
+      { _id: id, structureId, status: "COMPLETED", source: "REALTIME" },
       { $set: { status: "CANCELLED", cancelReason: reason, cancelledBy: userId, cancelledAt: new Date() } },
       { new: true, session }
     );
     if (!sale) {
       const exists = await Sale.exists({ _id: id, structureId }).session(session);
-      throw exists ? new AppError(409, ERROR_CODES.ALREADY_CANCELLED) : notFound();
+      if (!exists) throw notFound();
+      const cur = await Sale.findOne({ _id: id, structureId }).session(session);
+      throw new AppError(409, cur.status === "CANCELLED" ? ERROR_CODES.ALREADY_CANCELLED : ERROR_CODES.INVALID_TRANSITION);
+    }
+    if (sale.payment.customerId && sale.payment.credited > 0) {
+      await customers.applyEntry(session, structureId, sale.payment.customerId, -sale.payment.credited, { type: "SALE_CANCEL", saleId: sale._id, saleNumber: sale.number, note: reason, by: userId });
     }
     for (const l of sale.lines) {
       const back = l.qtyBase - (l.shortageBase || 0);
@@ -190,7 +207,19 @@ async function summary(structureId, { from, to }) {
     { $match: { structureId, status: "COMPLETED", date: { $gte: from, $lt: to } } },
     {
       $facet: {
-        totals: [{ $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: "$total" }, cogs: { $sum: "$cogs" }, discount: { $sum: "$discount" } } }],
+        totals: [
+          {
+            $group: {
+              _id: null,
+              count: { $sum: { $cond: [{ $eq: ["$source", "REALTIME"] }, 1, 0] } },
+              revenue: { $sum: { $cond: [{ $eq: ["$source", "REALTIME"] }, "$total", 0] } },
+              estimatedRevenue: { $sum: { $cond: [{ $eq: ["$source", "INVENTORY_ESTIMATE"] }, "$total", 0] } },
+              cogs: { $sum: "$cogs" },
+              discount: { $sum: "$discount" },
+              credited: { $sum: { $ifNull: ["$payment.credited", 0] } },
+            },
+          },
+        ],
         byPayment: [{ $group: { _id: "$payment.method", count: { $sum: 1 }, amount: { $sum: "$total" } } }],
         top: [
           { $unwind: "$lines" },
@@ -201,14 +230,27 @@ async function summary(structureId, { from, to }) {
       },
     },
   ]);
-  const t = agg.totals[0] || { count: 0, revenue: 0, cogs: 0, discount: 0 };
+  const t = agg.totals[0] || { count: 0, revenue: 0, estimatedRevenue: 0, cogs: 0, discount: 0, credited: 0 };
+  // Pertes, casse, consommation interne… valorisées au coût : des charges, pas du CA.
+  const [loss] = await StockMovement.aggregate([
+    { $match: { structureId, type: { $in: ["LOSS", "BREAKAGE", "INTERNAL_USE", "OTHER_OUT"] }, at: { $gte: from, $lt: to } } },
+    { $group: { _id: null, value: { $sum: { $multiply: [{ $abs: "$qtyBase" }, "$unitCostBase"] } } } },
+  ]);
+  const [recv] = await require("../../models/Customer.model").aggregate([
+    { $match: { structureId, balance: { $gt: 0 } } },
+    { $group: { _id: null, total: { $sum: "$balance" } } },
+  ]);
   return {
     count: t.count,
     revenue: t.revenue,
+    estimatedRevenue: t.estimatedRevenue,
     cogs: round2(t.cogs),
-    grossMargin: round2(t.revenue - t.cogs),
+    grossMargin: round2(t.revenue + t.estimatedRevenue - t.cogs),
+    lossesValue: Math.round(loss?.value || 0),
+    creditSales: t.credited,
+    receivables: recv?.total || 0,
     discount: t.discount,
-    byPayment: Object.fromEntries(agg.byPayment.map((b) => [b._id, { count: b.count, amount: b.amount }])),
+    byPayment: Object.fromEntries(agg.byPayment.filter((b) => b._id !== "NONE").map((b) => [b._id, { count: b.count, amount: b.amount }])),
     top: agg.top.map((x) => ({ productId: x._id, name: x.name, qtyBase: x.qtyBase, revenue: x.revenue })),
     openGaps: await StockGap.countDocuments({ structureId, status: "OPEN" }),
   };

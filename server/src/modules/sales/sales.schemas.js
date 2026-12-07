@@ -22,7 +22,10 @@ const createSaleSchema = z.object({
   payment: z.object({
     method: z.enum(PAYMENT_METHODS),
     received: amount.optional(),
+    // Crédit : client existant (customerId) ou nouveau (customerName), et acompte éventuel.
+    customerId: oid.optional(),
     customerName: z.string().trim().max(120).optional(),
+    paidNow: amount.optional(),
   }),
   // Vente saisie hors connexion : date du téléphone, et l'écart de stock éventuel est toléré.
   offline: z.boolean().default(false),

@@ -69,6 +69,11 @@ const ERROR_CODES = Object.freeze({
   PRICE_REQUIRED: "PRICE_REQUIRED",
   NOT_SELLABLE: "NOT_SELLABLE",
   INVALID_DISCOUNT: "INVALID_DISCOUNT",
+  BREAKDOWN_MISMATCH: "BREAKDOWN_MISMATCH",
+  INVENTORY_STALE: "INVENTORY_STALE",
+  NOTHING_COUNTED: "NOTHING_COUNTED",
+  CUSTOMER_REQUIRED: "CUSTOMER_REQUIRED",
+  OVERPAYMENT: "OVERPAYMENT",
   TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
   INTERNAL: "INTERNAL",
 });
@@ -114,9 +119,12 @@ function normalizePhone(input, countryCode = DEFAULT_COUNTRY_CODE) {
 }
 
 const PAYMENT_METHODS = Object.freeze(["CASH", "MOBILE_MONEY", "CARD", "CREDIT"]);
+/** Ventilation d'un manque constaté à l'inventaire (R-51). */
+const GAP_REASONS = Object.freeze(["ESTIMATED_SALE", "LOSS", "BREAKAGE", "INTERNAL_USE", "OTHER_OUT"]);
 
 module.exports = {
   PAYMENT_METHODS,
+  GAP_REASONS,
   ...require("./pricing"),
   ...require("./catalog"),
   USER_ROLES,
