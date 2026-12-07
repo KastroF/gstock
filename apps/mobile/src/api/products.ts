@@ -35,7 +35,7 @@ export type Product = {
 };
 
 export type Option = { code: string; label: string | null; custom: boolean };
-export type CatalogOptions = Record<'NATURE' | 'PRESENTATION' | 'UNIT', Option[]>;
+export type CatalogOptions = Record<'NATURE' | 'PRESENTATION' | 'UNIT' | 'EXPENSE_CATEGORY', Option[]>;
 export type Category = { _id: string; name: string };
 export type Movement = { _id: string; type: string; qtyBase: number; packagingQty?: number; balanceAfter: number; unitCostBase: number; at: string };
 

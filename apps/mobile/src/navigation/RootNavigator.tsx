@@ -23,6 +23,8 @@ import InventoryScreen from '../screens/InventoryScreen';
 import CustomersScreen from '../screens/CustomersScreen';
 import CustomerDetailScreen from '../screens/CustomerDetailScreen';
 import SettingsScreen from '../screens/SettingsScreen';
+import ExpensesScreen from '../screens/ExpensesScreen';
+import DashboardScreen from '../screens/DashboardScreen';
 
 export type AuthStackParams = { Welcome: undefined; Login: undefined; Register: undefined };
 
@@ -45,6 +47,8 @@ export type RootParams = AuthStackParams & {
   Customers: undefined;
   CustomerDetail: { id: string };
   Settings: undefined;
+  Expenses: undefined;
+  Dashboard: undefined;
 };
 const Stack = createNativeStackNavigator<RootParams>();
 
@@ -91,6 +95,8 @@ export default function RootNavigator() {
           <Stack.Screen name="Customers" component={CustomersScreen} />
           <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
+          <Stack.Screen name="Expenses" component={ExpensesScreen} />
+          <Stack.Screen name="Dashboard" component={DashboardScreen} />
         </>
       )}
     </Stack.Navigator>

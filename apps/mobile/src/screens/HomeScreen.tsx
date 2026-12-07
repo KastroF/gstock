@@ -153,6 +153,14 @@ export default function HomeScreen({ navigation }: Props) {
             <Text style={[{ fontSize: 14, color: '#E4DEF7' }, font.bold]}>{t('home.supplies')}</Text>
           </Pressable>
         </View>
+        <View style={{ flexDirection: 'row', gap: space.xl }}>
+          <Pressable onPress={() => navigation.navigate('Dashboard')} accessibilityRole="button" hitSlop={6} disabled={offline}>
+            <Text style={[{ fontSize: 14, color: colors.lime }, font.bold]}>{`${t('home.dashboard')} →`}</Text>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Expenses')} accessibilityRole="button" hitSlop={6}>
+            <Text style={[{ fontSize: 14, color: '#E4DEF7' }, font.bold]}>{`${t('home.expenses')} →`}</Text>
+          </Pressable>
+        </View>
       </Reveal>
       {offline ? <Banner tone="warn" text={t('sale.offlineCatalog')} /> : null}
 

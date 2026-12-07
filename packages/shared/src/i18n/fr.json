@@ -108,7 +108,9 @@
     "inventory": "Inventaire",
     "receivables": "À recevoir",
     "settings": "Réglages",
-    "estimated": "dont estimé {{amount}}"
+    "estimated": "dont estimé {{amount}}",
+    "dashboard": "Tableau de bord",
+    "expenses": "Dépenses"
   },
   "errors": {
     "VALIDATION_FAILED": "Certains champs sont incomplets ou incorrects.",
@@ -189,6 +191,17 @@
       "LIVRAISON": "Livraison",
       "DEPLACEMENT": "Déplacement",
       "AUTRE": "Autres frais"
+    },
+    "EXPENSE_CATEGORY": {
+      "LOYER": "Loyer",
+      "ELECTRICITE": "Électricité",
+      "EAU": "Eau",
+      "SALAIRES": "Salaires",
+      "TELEPHONE": "Téléphone et internet",
+      "TAXES": "Impôts et taxes",
+      "ENTRETIEN": "Entretien et réparations",
+      "TRANSPORT_DIVERS": "Déplacements",
+      "AUTRE": "Autre"
     }
   },
   "products": {
@@ -426,7 +439,8 @@
     "retry": "Réessayer",
     "discard": "Supprimer",
     "statusPending": "En attente",
-    "statusFailed": "Refusée"
+    "statusFailed": "Refusée",
+    "expense": "Dépense"
   },
   "gaps": {
     "banner": "{{n}} écart(s) de stock à régulariser",
@@ -525,5 +539,54 @@
     "hint_PERIODIC": "Pour les bars et boîtes de nuit : on compte régulièrement ce qui reste et on explique l'écart.",
     "language": "Langue",
     "saved": "Réglage enregistré."
+  },
+  "expenses": {
+    "title": "Dépenses",
+    "sub": "Loyer, électricité, salaires… Les frais de transport d'une marchandise se saisissent dans l'achat, pas ici.",
+    "add": "+ Nouvelle dépense",
+    "category": "Catégorie",
+    "categoryNew": "+ Autre catégorie",
+    "amount": "Montant",
+    "amountPlaceholder": "Ex. : 50 000",
+    "label": "Libellé",
+    "labelPlaceholder": "Ex. : Loyer de décembre",
+    "method": "Payé en",
+    "save": "Enregistrer la dépense",
+    "saved": "Dépense enregistrée.",
+    "queued": "Hors connexion : la dépense partira dès le retour du réseau.",
+    "total": "Total du mois",
+    "empty": "Aucune dépense ce mois-ci.",
+    "cancel": "Annuler cette dépense",
+    "cancelReason": "Motif",
+    "cancelled": "Annulée",
+    "thisMonth": "Ce mois-ci"
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "today": "Aujourd'hui",
+    "week": "7 jours",
+    "month": "Ce mois",
+    "last30": "30 jours",
+    "result": "Résultat estimé",
+    "resultHint": "Marge brute − dépenses − pertes",
+    "vsPrev": "{{pct}} vs période précédente",
+    "noPrev": "Pas de comparaison",
+    "revenue": "Chiffre d'affaires",
+    "estimated": "Ventes estimées (inventaire)",
+    "cogs": "Coût des marchandises vendues",
+    "grossMargin": "Marge brute",
+    "expenses": "Dépenses",
+    "losses": "Pertes, casse, consommation",
+    "sales": "Ventes",
+    "chart": "Ventes jour par jour",
+    "top": "Meilleurs produits",
+    "byCategory": "Dépenses par catégorie",
+    "byPayment": "Encaissements",
+    "restock": "À renouveler",
+    "nothingToRestock": "Aucun produit sous le seuil.",
+    "receivables": "À recevoir des clients",
+    "stockValue": "Valeur du stock (au coût)",
+    "outOfStock": "Ruptures",
+    "empty": "Aucune activité sur la période."
   }
 }

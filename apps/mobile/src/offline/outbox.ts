@@ -12,7 +12,7 @@ import { readJSON, writeJSON } from './storage';
  */
 export type OutboxItem = {
   id: string;
-  kind: 'sale' | 'supply';
+  kind: 'sale' | 'supply' | 'expense';
   path: string;
   body: Record<string, any>;
   userId: string;
