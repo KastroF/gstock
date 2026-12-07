@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Banner, Body, Button, Chip, Field, Reveal, Screen } from '../components/ui';
-import { productsApi, type Product } from '../api/products';
+import type { Product } from '../api/products';
+import { salesApi, today, type Summary } from '../api/sales';
+import { listProducts } from '../offline/catalog';
+import { flush, useOutbox } from '../offline/outbox';
 import { useSession } from '../store/session';
 import { errorText } from './errors';
 import { money, qty } from '../format';
@@ -18,6 +21,9 @@ export default function HomeScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { user, structure, logout } = useSession();
   const [items, setItems] = useState<Product[] | null>(null);
+  const [sum, setSum] = useState<Summary | null>(null);
+  const [offline, setOffline] = useState(false);
+  const { pending, failed } = useOutbox(user?.id);
   const [q, setQ] = useState('');
   const [lowOnly, setLowOnly] = useState(false);
   const [error, setError] = useState('');
@@ -26,8 +32,14 @@ export default function HomeScreen({ navigation }: Props) {
 
   const load = useCallback(async () => {
     try {
-      setItems((await productsApi.list()).items);
+      const r = await listProducts();
+      setItems(r.items);
+      setOffline(r.fromCache);
       setError('');
+      if (!r.fromCache) {
+        const { from, to } = today();
+        salesApi.summary(from, to).then(setSum).catch(() => {});
+      }
     } catch (e) {
       setError(errorText(t, e));
     }
@@ -42,6 +54,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   const refresh = async () => {
     setRefreshing(true);
+    if (user) await flush(user.id).catch(() => {});
     await load();
     setRefreshing(false);
   };
@@ -67,8 +80,8 @@ export default function HomeScreen({ navigation }: Props) {
       footer={
         items && items.length > 0 ? (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button variant="secondary" label={`+ ${t('products.short')}`} onPress={() => navigation.navigate('ProductForm')} style={{ flex: 1 }} />
-            <Button variant="lime" label={t('supply.new')} onPress={() => navigation.navigate('SupplyForm', {})} style={{ flex: 1.4 }} />
+            <Button variant="secondary" label={t('home.buy')} onPress={() => navigation.navigate('SupplyForm', {})} style={{ flex: 1 }} />
+            <Button variant="lime" label={t('home.sell')} onPress={() => navigation.navigate('Sale')} style={{ flex: 1.3 }} />
           </View>
         ) : (
           <Button variant="lime" label={t('products.add')} onPress={() => navigation.navigate('ProductForm')} />
@@ -84,19 +97,44 @@ export default function HomeScreen({ navigation }: Props) {
         </Pressable>
       </Reveal>
 
+      {pending.length ? (
+        <Pressable onPress={() => navigation.navigate('Outbox')} accessibilityRole="button">
+          <Banner tone="warn" text={t('outbox.pending', { n: pending.length })} />
+        </Pressable>
+      ) : null}
+      {failed.length ? (
+        <Pressable onPress={() => navigation.navigate('Outbox')} accessibilityRole="button">
+          <Banner text={t('outbox.failed', { n: failed.length })} />
+        </Pressable>
+      ) : null}
+      {sum?.openGaps ? (
+        <Pressable onPress={() => navigation.navigate('Gaps')} accessibilityRole="button">
+          <Banner tone="warn" text={t('gaps.banner', { n: sum.openGaps })} />
+        </Pressable>
+      ) : null}
+
       <Reveal index={1} style={{ borderRadius: radius.sheet, backgroundColor: colors.ink, padding: space.xl, gap: space.lg }}>
-        <View style={{ gap: 2 }}>
-          <Text style={[{ fontSize: 13, color: colors.onInkMuted }, font.semibold]}>{t('products.kpiValue')}</Text>
-          <Text style={[{ fontSize: 32, color: '#fff', letterSpacing: -0.6 }, font.heavy]}>{money(kpis.value)}</Text>
-        </View>
+        <Pressable onPress={() => navigation.navigate('Sales')} disabled={offline} style={{ gap: 2 }} accessibilityRole="button">
+          <Text style={[{ fontSize: 13, color: colors.onInkMuted }, font.semibold]}>{`${t('sales.today')} · ${t('sales.revenue')}`}</Text>
+          <Text style={[{ fontSize: 34, color: '#fff', letterSpacing: -0.6 }, font.heavy]}>{sum ? money(sum.revenue) : '—'}</Text>
+          {sum ? (
+            <Text style={[{ fontSize: 13, color: colors.lime }, font.bold]}>{`${t('sales.margin')} ${money(sum.grossMargin)} · ${t('sales.count')} ${qty(sum.count)}`}</Text>
+          ) : null}
+        </Pressable>
         <View style={{ flexDirection: 'row', gap: space.md }}>
-          <Kpi label={t('products.kpiProducts')} value={qty(kpis.count)} />
+          <Kpi label={t('products.kpiValue')} value={money(kpis.value)} />
           <Kpi label={t('products.kpiLow')} value={qty(kpis.low)} alert={kpis.low > 0} onPress={() => setLowOnly(true)} />
         </View>
-        <Pressable onPress={() => navigation.navigate('Supplies')} accessibilityRole="button" hitSlop={6}>
-          <Text style={[{ fontSize: 14, color: colors.lime }, font.bold]}>{`${t('supply.history')} →`}</Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <Pressable onPress={() => navigation.navigate('Sales')} accessibilityRole="button" hitSlop={6} disabled={offline}>
+            <Text style={[{ fontSize: 14, color: colors.lime }, font.bold]}>{t('sales.seeAll')}</Text>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Supplies')} accessibilityRole="button" hitSlop={6} disabled={offline}>
+            <Text style={[{ fontSize: 14, color: '#E4DEF7' }, font.bold]}>{t('home.supplies')}</Text>
+          </Pressable>
+        </View>
       </Reveal>
+      {offline ? <Banner tone="warn" text={t('sale.offlineCatalog')} /> : null}
 
       {error ? <Banner text={error} /> : null}
 
@@ -111,7 +149,13 @@ export default function HomeScreen({ navigation }: Props) {
       ) : items ? (
         <>
           <Reveal index={2} style={{ gap: space.md }}>
-            <Field label={t('products.title')} value={q} onChangeText={setQ} placeholder={t('products.search')} returnKeyType="search" />
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Text style={[{ fontSize: 18, color: colors.ink }, font.heavy]}>{t('products.title')}</Text>
+              <Pressable onPress={() => navigation.navigate('ProductForm')} accessibilityRole="button" hitSlop={8}>
+                <Text style={[{ fontSize: 14, color: colors.violet }, font.bold]}>{t('home.addProduct')}</Text>
+              </Pressable>
+            </View>
+            <Field label={t('products.search')} value={q} onChangeText={setQ} placeholder={t('products.search')} returnKeyType="search" />
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <Chip label={t('products.filterAll')} selected={!lowOnly} onPress={() => setLowOnly(false)} />
               <Chip label={`${t('products.filterLow')} · ${kpis.low}`} selected={lowOnly} onPress={() => setLowOnly(true)} />

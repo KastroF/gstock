@@ -5,8 +5,11 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { computeSupply, weightedAverageCost, type AllocationMethod } from '@gstock/shared';
 import { BackButton, Banner, Body, Button, Chip, Field, Reveal, Screen, Title } from '../components/ui';
 import { Card, Label, NumberField, Row } from '../components/form';
-import { productsApi, type Product } from '../api/products';
-import { newKey, suppliesApi } from '../api/supplies';
+import type { Product } from '../api/products';
+import { newKey } from '../api/supplies';
+import { submit } from '../offline/outbox';
+import { listProducts } from '../offline/catalog';
+import { useSession } from '../store/session';
 import { errorText } from './errors';
 import { money, qty as fmtQty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
@@ -24,6 +27,7 @@ const METHODS: AllocationMethod[] = ['BY_VALUE', 'BY_QUANTITY'];
  */
 export default function SupplyFormScreen({ navigation, route }: Props) {
   const { t } = useTranslation();
+  const { user } = useSession();
   const [products, setProducts] = useState<Product[]>([]);
   const [loadError, setLoadError] = useState('');
   const [supplier, setSupplier] = useState('');
@@ -56,7 +60,7 @@ export default function SupplyFormScreen({ navigation, route }: Props) {
   const load = async () => {
     setLoadError('');
     try {
-      const items = (await productsApi.list()).items;
+      const { items } = await listProducts();
       setProducts(items);
       const pre = route.params?.productId && items.find((p) => p._id === route.params!.productId);
       if (pre && lines.length === 0) addLine(pre);
@@ -107,7 +111,7 @@ export default function SupplyFormScreen({ navigation, route }: Props) {
     setSaving(true);
     setError('');
     try {
-      await suppliesApi.create({
+      const r = await submit('supply', '/supplies', {
         idempotencyKey: key,
         ...(supplier.trim() ? { supplierName: supplier.trim() } : {}),
         lines: lines.map((l) => ({ productId: l.productId, packagingId: l.packagingId, qty: toInt(l.qty)!, unitPrice: toInt(l.unitPrice)! })),
@@ -116,8 +120,9 @@ export default function SupplyFormScreen({ navigation, route }: Props) {
           ...((toInt(other) || 0) > 0 ? [{ type: 'AUTRE' as const, amount: toInt(other)! }] : []),
         ],
         allocationMethod: method,
-      });
-      navigation.replace('Supplies', { notice: t('supply.saved') });
+      }, user!.id);
+      if (r.queued) navigation.navigate('Home');
+      else navigation.replace('Supplies', { notice: t('supply.saved') });
     } catch (e) {
       setError(errorText(t, e));
     } finally {

@@ -100,7 +100,11 @@
   },
   "home": {
     "hello": "Bonjour, {{name}}",
-    "comingSoon": "Votre commerce est actif. Les modules produits, stock et ventes arrivent dans les prochaines versions."
+    "comingSoon": "Votre commerce est actif. Les modules produits, stock et ventes arrivent dans les prochaines versions.",
+    "sell": "Vendre",
+    "supplies": "Achats →",
+    "addProduct": "+ Ajouter",
+    "buy": "Acheter"
   },
   "errors": {
     "VALIDATION_FAILED": "Certains champs sont incomplets ou incorrects.",
@@ -135,7 +139,11 @@
     "INSUFFICIENT_STOCK": "Stock insuffisant : une partie de cette marchandise a déjà été vendue.",
     "ALREADY_CANCELLED": "Cet achat est déjà annulé.",
     "PRODUCT_ARCHIVED": "Ce produit est archivé.",
-    "futureDate": "La date ne peut pas être dans le futur."
+    "futureDate": "La date ne peut pas être dans le futur.",
+    "PRICE_REQUIRED": "Ce produit n'a pas encore de prix de vente.",
+    "NOT_SELLABLE": "Ce conditionnement n'est pas vendu.",
+    "INVALID_DISCOUNT": "La remise dépasse le total.",
+    "tooOld": "Date trop ancienne."
   },
   "catalog": {
     "NATURE": {
@@ -344,5 +352,81 @@
     "cancelHint": "Le stock est retiré par un mouvement correctif. Impossible si la marchandise a déjà été vendue.",
     "new": "Approvisionner",
     "priceToReview": "Prix à revoir : le coût a augmenté."
+  },
+  "sale": {
+    "title": "Nouvelle vente",
+    "search": "Rechercher un produit",
+    "empty": "Touchez un produit pour l'ajouter.",
+    "noPrice": "Prix non fixé",
+    "stock": "Stock : {{qty}}",
+    "cart": "Panier",
+    "clear": "Vider",
+    "total": "Total",
+    "subtotal": "Sous-total",
+    "discount": "Remise",
+    "checkout": "Encaisser {{amount}}",
+    "pay": "Paiement",
+    "CASH": "Espèces",
+    "MOBILE_MONEY": "Mobile Money",
+    "CARD": "Carte",
+    "CREDIT": "À crédit",
+    "received": "Montant reçu",
+    "receivedPlaceholder": "Ex. : 5 000",
+    "change": "Monnaie à rendre",
+    "customer": "Nom du client",
+    "customerPlaceholder": "Ex. : Maman Rose",
+    "price": "Prix unitaire",
+    "priceChanged": "Prix modifié (catalogue {{price}})",
+    "confirm": "Valider la vente",
+    "done": "Vente enregistrée",
+    "doneOffline": "Vente gardée sur le téléphone",
+    "doneOfflineHint": "Pas de réseau : elle sera envoyée automatiquement dès le retour de la connexion.",
+    "newSale": "Nouvelle vente",
+    "overStock": "Plus que le stock affiché ({{qty}})",
+    "offlineCatalog": "Hors connexion : produits et stock du dernier chargement.",
+    "notSellable": "Pas encore de prix : fixez-le depuis la fiche produit."
+  },
+  "sales": {
+    "title": "Ventes du jour",
+    "today": "Aujourd'hui",
+    "revenue": "Chiffre d'affaires",
+    "margin": "Marge brute",
+    "count": "Ventes",
+    "empty": "Aucune vente aujourd'hui.",
+    "cancelled": "Annulée",
+    "offline": "Hors connexion",
+    "cancel": "Annuler cette vente",
+    "cancelReason": "Motif",
+    "cancelReasonPlaceholder": "Ex. : client a rendu l'article",
+    "cancelConfirm": "Confirmer l'annulation",
+    "cancelDone": "Vente annulée : le stock a été remis.",
+    "cancelHint": "La vente reste visible, barrée. La marchandise revient en stock.",
+    "cost": "Coût des marchandises",
+    "paidBy": "Payé par",
+    "seeAll": "Ventes du jour →",
+    "shortage": "Dont {{qty}} au-delà du stock"
+  },
+  "outbox": {
+    "pending": "Hors connexion · {{n}} opération(s) en attente d'envoi",
+    "sendNow": "Envoyer maintenant",
+    "failed": "{{n}} opération(s) refusée(s) par le serveur",
+    "title": "Opérations en attente",
+    "sale": "Vente",
+    "supply": "Achat",
+    "retry": "Réessayer",
+    "discard": "Supprimer",
+    "statusPending": "En attente",
+    "statusFailed": "Refusée"
+  },
+  "gaps": {
+    "banner": "{{n}} écart(s) de stock à régulariser",
+    "title": "Écarts à régulariser",
+    "explain": "Ces ventes ont été faites hors connexion alors que le stock du serveur était déjà vide. La vente est gardée ; dites-nous d'où vient l'écart.",
+    "missing": "{{qty}} vendu(s) au-delà du stock",
+    "SUPPLY_FORGOTTEN": "Achat oublié",
+    "COUNT_ERROR": "Erreur de comptage",
+    "OTHER": "Autre",
+    "empty": "Aucun écart à régulariser.",
+    "supplyHint": "S'il s'agit d'un achat oublié, enregistrez-le aussi dans « Approvisionner »."
   }
 }

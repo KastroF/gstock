@@ -14,6 +14,11 @@ import ProductDetailScreen from '../screens/ProductDetailScreen';
 import SupplyFormScreen from '../screens/SupplyFormScreen';
 import SuppliesScreen from '../screens/SuppliesScreen';
 import SupplyDetailScreen from '../screens/SupplyDetailScreen';
+import SaleScreen from '../screens/SaleScreen';
+import SalesScreen from '../screens/SalesScreen';
+import SaleDetailScreen from '../screens/SaleDetailScreen';
+import GapsScreen from '../screens/GapsScreen';
+import OutboxScreen from '../screens/OutboxScreen';
 
 export type AuthStackParams = { Welcome: undefined; Login: undefined; Register: undefined };
 
@@ -27,6 +32,11 @@ export type RootParams = AuthStackParams & {
   SupplyForm: { productId?: string } | undefined;
   Supplies: { notice?: string } | undefined;
   SupplyDetail: { id: string };
+  Sale: undefined;
+  Sales: undefined;
+  SaleDetail: { id: string };
+  Gaps: undefined;
+  Outbox: undefined;
 };
 const Stack = createNativeStackNavigator<RootParams>();
 
@@ -64,6 +74,11 @@ export default function RootNavigator() {
           <Stack.Screen name="SupplyForm" component={SupplyFormScreen} />
           <Stack.Screen name="Supplies" component={SuppliesScreen} />
           <Stack.Screen name="SupplyDetail" component={SupplyDetailScreen} />
+          <Stack.Screen name="Sale" component={SaleScreen} />
+          <Stack.Screen name="Sales" component={SalesScreen} />
+          <Stack.Screen name="SaleDetail" component={SaleDetailScreen} />
+          <Stack.Screen name="Gaps" component={GapsScreen} />
+          <Stack.Screen name="Outbox" component={OutboxScreen} />
         </>
       )}
     </Stack.Navigator>

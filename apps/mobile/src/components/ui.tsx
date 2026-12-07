@@ -177,7 +177,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
         onPressOut={press.onPressOut}
         disabled={off}
         style={[styles.button, v.box, off && { opacity: 0.45 }]}>
-        {loading ? <ActivityIndicator color={v.text.color} /> : <Text style={[styles.buttonText, font.heavy, v.text]}>{label}</Text>}
+        {loading ? <ActivityIndicator color={v.text.color} /> : <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[styles.buttonText, font.heavy, v.text]}>{label}</Text>}
       </Pressable>
     </Animated.View>
   );
