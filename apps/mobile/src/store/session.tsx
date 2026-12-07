@@ -24,7 +24,7 @@ export type Structure = {
   rejectionReason?: string;
   suspensionReason?: string;
   infoRequest: { message: string; requestedAt: string; answer?: string; answeredAt?: string } | null;
-  settings?: { stockMode: 'REALTIME' | 'PERIODIC' };
+  settings?: { stockMode: 'REALTIME' | 'PERIODIC'; tables?: string[] };
   createdAt: string;
 };
 

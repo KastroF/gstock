@@ -9,6 +9,7 @@ import { salesApi, today, type Summary } from '../api/sales';
 import { listProducts } from '../offline/catalog';
 import { flush, useOutbox } from '../offline/outbox';
 import { useSession } from '../store/session';
+import { SyncBadge } from './SyncBadge';
 import { errorText } from './errors';
 import { money, qty } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
@@ -21,6 +22,8 @@ export default function HomeScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { user, structure } = useSession();
   const periodic = structure?.settings?.stockMode === 'PERIODIC';
+  // Service à table : tables configurées, ou commerce de type bar/restaurant.
+  const tableService = (structure?.settings?.tables?.length || 0) > 0 || ['BAR', 'BOITE_DE_NUIT', 'RESTAURANT', 'SNACK'].includes(structure?.businessType || '');
   const [items, setItems] = useState<Product[] | null>(null);
   const [sum, setSum] = useState<Summary | null>(null);
   const [offline, setOffline] = useState(false);
@@ -81,8 +84,14 @@ export default function HomeScreen({ navigation }: Props) {
       footer={
         items && items.length > 0 ? (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Button variant="secondary" label={t('home.buy')} onPress={() => navigation.navigate('SupplyForm', {})} style={{ flex: 1 }} />
-            {periodic ? (
+            {tableService ? (
+              <Button variant="secondary" label={t('home.sell')} onPress={() => navigation.navigate('Sale')} style={{ flex: 1 }} />
+            ) : (
+              <Button variant="secondary" label={t('home.buy')} onPress={() => navigation.navigate('SupplyForm', {})} style={{ flex: 1 }} />
+            )}
+            {tableService ? (
+              <Button variant="lime" label={t('home.tables')} onPress={() => navigation.navigate('Tables')} style={{ flex: 1.3 }} />
+            ) : periodic ? (
               <Button variant="lime" label={t('home.inventory')} onPress={() => navigation.navigate('Inventory')} style={{ flex: 1.3 }} />
             ) : (
               <Button variant="lime" label={t('home.sell')} onPress={() => navigation.navigate('Sale')} style={{ flex: 1.3 }} />
@@ -96,6 +105,9 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[{ fontSize: 13, color: colors.muted2 }, font.semibold]}>{structure?.name}</Text>
           <Text style={[{ fontSize: 26, color: colors.ink, letterSpacing: -0.4 }, font.heavy]}>{t('home.hello', { name: firstName })}</Text>
+          <View style={{ flexDirection: 'row', marginTop: 6 }}>
+            <SyncBadge />
+          </View>
         </View>
         <Pressable onPress={() => navigation.navigate('Settings')} hitSlop={8} style={{ paddingVertical: 8 }} accessibilityRole="button">
           <Text style={[{ fontSize: 13, color: colors.violet }, font.bold]}>{t('home.settings')}</Text>

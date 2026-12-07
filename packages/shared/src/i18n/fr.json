@@ -110,7 +110,8 @@
     "settings": "Réglages",
     "estimated": "dont estimé {{amount}}",
     "dashboard": "Tableau de bord",
-    "expenses": "Dépenses"
+    "expenses": "Dépenses",
+    "tables": "Tables"
   },
   "errors": {
     "VALIDATION_FAILED": "Certains champs sont incomplets ou incorrects.",
@@ -231,7 +232,7 @@
     "s1Title": "Le produit",
     "s1Sub": "Comment l'appelez-vous dans votre commerce ?",
     "name": "Nom du produit",
-    "namePlaceholder": "Ex. : Lait Nido 400 g",
+    "namePlaceholder": "Ex. : Lait Nido",
     "category": "Catégorie",
     "categoryNone": "Sans catégorie",
     "categoryNew": "+ Nouvelle",
@@ -243,7 +244,7 @@
     "description": "Description",
     "descriptionPlaceholder": "Ex. : marque, format, remarque…",
     "s2Title": "Achat et vente",
-    "s2Sub": "La plus petite unité que vous vendez sert à compter le stock.",
+    "s2Sub": "Dites comment vous le vendez et comment vous l'achetez : G-STOCK fait les conversions.",
     "baseUnit": "Unité de vente de base",
     "baseUnitHint": "Le stock est compté dans cette unité.",
     "packagings": "Autres conditionnements",
@@ -301,7 +302,24 @@
     "saved": "Produit enregistré",
     "chooseOne": "Choisissez une option",
     "purchaseFees": "Frais d'achat (transport, livraison…)",
-    "purchaseFeesHint": "Ce que l'achat vous a coûté en plus du prix des marchandises."
+    "purchaseFeesHint": "Ce que l'achat vous a coûté en plus du prix des marchandises.",
+    "content": "Contenance",
+    "contentPlaceholder": "Ex. : 400 g, 33 cl, 1 L",
+    "contentHint": "Pour distinguer les formats d'un même produit.",
+    "contentPreview": "Le produit s'appellera « {{name}} ».",
+    "soldAs": "Vous le vendez à l'unité en :",
+    "soldAsHint": "Le stock sera compté dans cette unité.",
+    "buyHow": "Vous l'achetez :",
+    "buyUnit": "À l'unité ({{unit}})",
+    "buyBulk": "En gros (carton, casier, paquet…)",
+    "packagingQtyQ": "Combien de « {{unit}} » dans un {{type}} ?",
+    "packagingMeans": "1 {{type}} = {{qty}} × {{unit}}",
+    "alsoSold": "Je le vends aussi entier",
+    "salePriceOf": "Prix de vente : 1 × {{pk}}",
+    "suspicious": "{{price}} pour 1 × {{unit}}, alors qu'un(e) {{unit}} vous coûte {{cost}}. Est-ce le prix d'un(e) « {{pk}} » saisi par erreur ?",
+    "useSuggested": "Prendre {{price}}",
+    "priceIsRight": "Oui, ce prix est correct",
+    "checkPrice": "Vérifiez le prix de vente de l'unité."
   },
   "detail": {
     "stock": "En stock",
@@ -442,7 +460,8 @@
     "discard": "Supprimer",
     "statusPending": "En attente",
     "statusFailed": "Refusée",
-    "expense": "Dépense"
+    "expense": "Dépense",
+    "tab": "Note de table"
   },
   "gaps": {
     "banner": "{{n}} écart(s) de stock à régulariser",
@@ -540,7 +559,14 @@
     "hint_REALTIME": "Chaque vente est saisie à la caisse ; le stock baisse en direct.",
     "hint_PERIODIC": "Pour les bars et boîtes de nuit : on compte régulièrement ce qui reste et on explique l'écart.",
     "language": "Langue",
-    "saved": "Réglage enregistré."
+    "saved": "Réglage enregistré.",
+    "tables": "Tables et salons",
+    "tablesHint": "Pour servir par table (bar, restaurant). Dans l'ordre de votre salle.",
+    "tableAdd": "Ajouter",
+    "tablePlaceholder": "Ex. : Table 1, Salon VIP",
+    "tablesQuick": "+ 6 tables d'un coup",
+    "tableRemove": "Retirer {{label}}",
+    "tableWord": "Table"
   },
   "expenses": {
     "title": "Dépenses",
@@ -590,5 +616,51 @@
     "stockValue": "Valeur du stock (au coût)",
     "outOfStock": "Ruptures",
     "empty": "Aucune activité sur la période."
+  },
+  "tables": {
+    "title": "Tables",
+    "sub": "Touchez une table pour ouvrir sa note.",
+    "summary": "{{n}} table(s) servie(s) · {{amount}} à encaisser",
+    "free": "Libre",
+    "items": "{{n}} conso.",
+    "since": "{{min}} min",
+    "notSent": "pas encore envoyé",
+    "a11yFree": "{{label}}, libre",
+    "a11yBusy": "{{label}}, doit {{amount}}",
+    "noTables": "Aucune table enregistrée. Ajoutez vos tables et salons dans les réglages.",
+    "setup": "Configurer mes tables",
+    "other": "Autre emplacement",
+    "otherPlaceholder": "Ex. : Comptoir, Terrasse",
+    "openOther": "Ouvrir une note",
+    "owes": "À encaisser pour cette table",
+    "offline": "Hors connexion : vous servez sur la copie du stock gardée sur le téléphone. Tout partira au retour du réseau.",
+    "empty": "Rien pour l'instant : touchez un produit pour l'ajouter.",
+    "removeOne": "Retirer un {{name}}",
+    "addOne": "Ajouter un {{name}}",
+    "addTitle": "Ajouter une consommation",
+    "left": "Reste {{qty}} × {{unit}}",
+    "outOfStock": "Épuisé",
+    "noStock": "Plus assez de « {{name}} » : il reste {{qty}} {{unit}}.",
+    "charge": "Encaisser {{amount}}",
+    "howPaid": "Comment la table paie-t-elle ?",
+    "confirmPay": "Valider le paiement",
+    "missingCash": "Il manque {{amount}}",
+    "creditHint": "La table part sans payer : le reste dû est ajouté à la dette du client.",
+    "paid": "{{label}} : payé",
+    "payQueued": "Hors connexion : le paiement est gardé sur le téléphone et partira au retour du réseau.",
+    "backToTables": "Retour aux tables",
+    "closed": "Cette note est fermée.",
+    "cancelTab": "Abandonner la note",
+    "cancelHint": "Tout ce qui a été servi revient en stock (bouteilles rendues, erreur…).",
+    "cancelPlaceholder": "Ex. : clients partis, bouteilles rendues",
+    "cancelConfirm": "Abandonner la note"
+  },
+  "sync": {
+    "offline": "Hors connexion",
+    "offlinePending": "Hors connexion · {{n}} en attente",
+    "sending": "Envoi · {{n}} en attente",
+    "never": "Synchronisation…",
+    "now": "Synchronisé",
+    "ago": "Synchronisé il y a {{min}} min"
   }
 }

@@ -12,7 +12,7 @@ import { readJSON, writeJSON } from './storage';
  */
 export type OutboxItem = {
   id: string;
-  kind: 'sale' | 'supply' | 'expense';
+  kind: 'sale' | 'supply' | 'expense' | 'tab';
   path: string;
   body: Record<string, any>;
   userId: string;
@@ -48,18 +48,23 @@ export type Submitted<T> = { queued: false; result: T } | { queued: true; item: 
  * Envoie l'opération, ou la met en file si le serveur est injoignable.
  * Une erreur métier (stock insuffisant en ligne, champ invalide…) est levée normalement.
  */
-export async function submit<T>(kind: OutboxItem['kind'], path: string, body: Record<string, any>, userId: string): Promise<Submitted<T>> {
+export async function submit<T>(kind: OutboxItem['kind'], path: string, body: Record<string, any>, userId: string, id: string = body.idempotencyKey): Promise<Submitted<T>> {
   await load();
+  // L'ordre compte (ouvrir une note avant d'y ajouter) : s'il reste des
+  // opérations en attente, on les envoie d'abord ; sinon celle-ci attend son tour.
+  if (items.some((i) => i.status === 'pending' && i.userId === userId)) await flush(userId);
+  const blocked = items.some((i) => i.status === 'pending' && i.userId === userId);
   try {
+    if (blocked) throw new ApiError('NETWORK', 0);
     return { queued: false, result: await post<T>(path, body) };
   } catch (e) {
     if (!unreachable(e)) throw e;
     const item: OutboxItem = {
-      id: body.idempotencyKey,
+      id,
       kind,
       path,
       // Date réelle de l'opération + marque « hors connexion » (le serveur tolère alors l'écart de stock).
-      body: { ...body, date: body.date || new Date().toISOString(), ...(kind === 'sale' ? { offline: true } : {}) },
+      body: { ...body, date: body.date || new Date().toISOString(), ...(kind === 'sale' || (kind === 'tab' && /\/(lines|pay)$/.test(path)) ? { offline: true } : {}) },
       userId,
       createdAt: new Date().toISOString(),
       status: 'pending',
@@ -94,6 +99,18 @@ export async function flush(userId: string) {
     flushing = false;
   }
 }
+
+/** Opérations en attente (pour recalculer le stock et les notes affichés hors connexion). */
+export async function pendingItems(userId?: string) {
+  await load();
+  return items.filter((i) => i.status === 'pending' && (!userId || i.userId === userId));
+}
+export const onOutboxChange = (l: (i: OutboxItem[]) => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
 
 export async function retry(id: string) {
   await load();

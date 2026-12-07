@@ -34,6 +34,9 @@ export default function ProductFormScreen({ navigation }: Props) {
 
   // Étape 1
   const [name, setName] = useState('');
+  const [content, setContent] = useState('');
+  const [bulk, setBulk] = useState<boolean | null>(null);
+  const [priceConfirmed, setPriceConfirmed] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [nature, setNature] = useState<string | null>(null);
   const [presentation, setPresentation] = useState<string | null>(null);
@@ -84,11 +87,21 @@ export default function ProductFormScreen({ navigation }: Props) {
     return category._id;
   };
 
-  // Présentation « Boîte » → unité de base « Boîte » proposée d'office.
-  const pickPresentation = (code: string) => {
-    setPresentation(code);
-    if (!baseUnit && options?.UNIT.some((u) => u.code === code)) setBaseUnit(code);
+  // L'unité vendue donne la présentation (« Sachet » → présentation Sachet ; « Verre », « kg »… → Pièce).
+  const pickBaseUnit = (code: string) => {
+    setBaseUnit(code);
+    setPresentation(options?.PRESENTATION.some((o) => o.code === code) ? code : 'PIECE');
   };
+  const chooseBulk = (v: boolean) => {
+    setBulk(v);
+    if (v && !drafts.length) addDraft();
+    if (!v) {
+      setDrafts([]);
+      setPurchaseKey('base');
+      setInitKey('base');
+    }
+  };
+  const fullName = [name.trim(), content.trim()].filter(Boolean).join(' ');
 
   const baseLabel = labelOf('UNIT', baseUnit) || t('detail.base');
   const pks: Pk[] = useMemo(
@@ -142,22 +155,28 @@ export default function ProductFormScreen({ navigation }: Props) {
   const suggestionFor = (p: Pk) =>
     cost && marginOk ? suggestPrice({ unitCostBase: cost.unitCostBase, qtyInBase: p.qtyInBase, method, value: value! }).price : null;
 
+  // Prix de l'unité très au-dessus de son coût alors qu'on achète en gros :
+  // le prix du carton a sans doute été saisi à la place de celui de l'unité.
+  const basePrice = toInt(salePrices.base || '');
+  const suspicious = !!cost && basePrice != null && pks.length > 1 && basePrice > 3 * cost.unitCostBase && cost.unitCostBase > 0;
+
   // ── Validation par étape ──
   const validate = (s: number) => {
     const e: Record<string, string> = {};
     if (s === 1) {
       if (!name.trim()) e.name = t('errors.required');
       if (!nature) e.natureCode = t('form.chooseOne');
-      if (!presentation) e.presentationCode = t('form.chooseOne');
     }
     if (s === 2) {
       if (!baseUnit) e.baseUnit = t('form.chooseOne');
+      if (bulk === null) e.bulk = t('form.chooseOne');
       drafts.forEach((d) => {
         const n = toInt(d.qty);
         if (n == null || n < 2) e[`pk${d.id}`] = t('errors.sameAsBase');
       });
     }
     if (s === 3 && marginValue !== '' && !marginOk) e.margin = t('errors.tooHigh');
+    if (s === 3 && suspicious && !priceConfirmed) e.price = t('form.checkPrice');
     if (s === 4 && (toInt(initQty) || 0) > 0 && !cost) e.initQty = t('errors.purchaseRequired');
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -185,11 +204,11 @@ export default function ProductFormScreen({ navigation }: Props) {
         sellable: d.sellable,
       }));
     const body = {
-      name: name.trim(),
+      name: fullName,
+      presentationCode: presentation || 'PIECE',
       ...(categoryId ? { categoryId } : {}),
       description: description.trim(),
       natureCode: nature,
-      presentationCode: presentation,
       baseUnit: { code: baseUnit, label: baseLabel },
       packagings: pkPayload,
       ...(cost
@@ -214,7 +233,8 @@ export default function ProductFormScreen({ navigation }: Props) {
       const f = fieldErrors(t, e);
       setErrors(f);
       setError(errorText(t, e));
-      if (f.name || f.natureCode || f.presentationCode) setStep(1);
+      if (f.name || f.natureCode) setStep(1);
+      else if (f.presentationCode || f['baseUnit.code']) setStep(2);
     } finally {
       setSaving(false);
     }
@@ -262,6 +282,15 @@ export default function ProductFormScreen({ navigation }: Props) {
               <Field label={t('form.name')} value={name} onChangeText={setName} placeholder={t('form.namePlaceholder')} error={errors.name} autoCapitalize="sentences" />
             </Reveal>
             <Reveal index={2}>
+              <Field
+                label={`${t('form.content')} (${t('common.optional')})`}
+                hint={content.trim() && name.trim() ? t('form.contentPreview', { name: fullName }) : t('form.contentHint')}
+                value={content}
+                onChangeText={setContent}
+                placeholder={t('form.contentPlaceholder')}
+              />
+            </Reveal>
+            <Reveal index={2}>
               <OptionPicker
                 label={t('form.category')}
                 options={[{ code: '', label: t('form.categoryNone') }, ...categories.map((c) => ({ code: c._id, label: c.name }))]}
@@ -270,9 +299,6 @@ export default function ProductFormScreen({ navigation }: Props) {
                 onCreate={addCategory}
                 otherLabel={t('form.categoryNew')}
               />
-            </Reveal>
-            <Reveal index={3}>
-              <OptionPicker label={t('form.presentation')} options={opts('PRESENTATION')} value={presentation} onChange={pickPresentation} onCreate={addOption('PRESENTATION')} error={errors.presentationCode} />
             </Reveal>
             <Reveal index={4}>
               <OptionPicker label={t('form.nature')} options={opts('NATURE')} value={nature} onChange={setNature} onCreate={addOption('NATURE')} error={errors.natureCode} />
@@ -293,43 +319,55 @@ export default function ProductFormScreen({ navigation }: Props) {
           <>
             <Reveal index={1}>
               <OptionPicker
-                label={t('form.baseUnit')}
-                hint={t('form.baseUnitHint')}
+                label={t('form.soldAs')}
+                hint={t('form.soldAsHint')}
                 options={opts('UNIT')}
                 value={baseUnit}
-                onChange={setBaseUnit}
+                onChange={pickBaseUnit}
                 onCreate={addOption('UNIT')}
                 error={errors.baseUnit}
               />
             </Reveal>
-            <Reveal index={2} style={{ gap: space.md }}>
-              <Label hint={t('form.packagingsHint')}>{t('form.packagings')}</Label>
-              {drafts.map((d) => (
-                <Card key={d.id}>
-                  <OptionPicker
-                    label={t('form.packagingType')}
-                    options={opts('PRESENTATION')}
-                    value={d.presentationCode}
-                    onChange={(c) => updateDraft(d.id, { presentationCode: c })}
-                  />
-                  <NumberField
-                    label={t('form.packagingQty', { unit: baseLabel })}
-                    value={d.qty}
-                    onChange={(v) => updateDraft(d.id, { qty: v })}
-                    placeholder={t('form.packagingQtyPlaceholder')}
-                    error={errors[`pk${d.id}`]}
-                  />
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, alignItems: 'center' }}>
-                    <Toggle label={t('form.bought')} value={d.purchasable} onChange={(v) => updateDraft(d.id, { purchasable: v })} />
-                    <Toggle label={t('form.sold')} value={d.sellable} onChange={(v) => updateDraft(d.id, { sellable: v })} />
-                    <Pressable onPress={() => removeDraft(d.id)} hitSlop={8} style={{ marginStart: 'auto' }}>
-                      <Text style={[{ color: colors.dangerInk, fontSize: 14 }, font.bold]}>{t('form.remove')}</Text>
-                    </Pressable>
-                  </View>
-                </Card>
-              ))}
-              <Button variant="secondary" label={t('form.addPackaging')} onPress={addDraft} />
-            </Reveal>
+            {baseUnit ? (
+              <Reveal index={2} style={{ gap: space.md }}>
+                <Label>{t('form.buyHow')}</Label>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                  <Chip label={t('form.buyUnit', { unit: baseLabel })} selected={bulk === false} onPress={() => chooseBulk(false)} />
+                  <Chip label={t('form.buyBulk')} selected={bulk === true} onPress={() => chooseBulk(true)} />
+                </View>
+                {errors.bulk ? <Text style={[{ fontSize: 12, color: colors.dangerInk }, font.bold]}>{errors.bulk}</Text> : null}
+                {drafts.map((d) => (
+                  <Card key={d.id}>
+                    <OptionPicker
+                      label={t('form.packagingType')}
+                      options={opts('PRESENTATION').filter((o) => o.code !== presentation)}
+                      value={d.presentationCode}
+                      onChange={(c) => updateDraft(d.id, { presentationCode: c })}
+                      onCreate={addOption('PRESENTATION')}
+                    />
+                    <NumberField
+                      label={t('form.packagingQtyQ', { unit: baseLabel, type: labelOf('PRESENTATION', d.presentationCode).toLowerCase() })}
+                      value={d.qty}
+                      onChange={(v) => updateDraft(d.id, { qty: v })}
+                      placeholder={t('form.packagingQtyPlaceholder')}
+                      error={errors[`pk${d.id}`]}
+                    />
+                    {toInt(d.qty) && toInt(d.qty)! >= 2 ? (
+                      <Text style={[{ fontSize: 13, color: colors.violet }, font.bold]}>
+                        {t('form.packagingMeans', { type: labelOf('PRESENTATION', d.presentationCode), qty: d.qty, unit: baseLabel })}
+                      </Text>
+                    ) : null}
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.lg, alignItems: 'center' }}>
+                      <Toggle label={t('form.alsoSold')} value={d.sellable} onChange={(v) => updateDraft(d.id, { sellable: v })} />
+                      <Pressable onPress={() => removeDraft(d.id)} hitSlop={8} style={{ marginStart: 'auto' }}>
+                        <Text style={[{ color: colors.dangerInk, fontSize: 14 }, font.bold]}>{t('form.remove')}</Text>
+                      </Pressable>
+                    </View>
+                  </Card>
+                ))}
+                {bulk ? <Button variant="ghost" label={t('form.addPackaging')} onPress={addDraft} /> : null}
+              </Reveal>
+            ) : null}
           </>
         ) : null}
 
@@ -406,7 +444,7 @@ export default function ProductFormScreen({ navigation }: Props) {
                   <Reveal key={p.key} index={5 + i}>
                     <Card>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Text style={[{ fontSize: 17, color: colors.ink }, font.heavy]}>{p.label}</Text>
+                        <Text style={[{ fontSize: 17, color: colors.ink, flex: 1 }, font.heavy]}>{t('form.salePriceOf', { pk: p.label })}</Text>
                         {cost ? <Text style={[{ fontSize: 13, color: colors.muted2 }, font.semibold]}>{`${t('detail.cost')} ${money(cost.unitCostBase * p.qtyInBase)}`}</Text> : null}
                       </View>
                       {sug != null ? (
@@ -418,7 +456,27 @@ export default function ProductFormScreen({ navigation }: Props) {
                           <Button label={t('form.accept')} variant="primary" onPress={() => setSalePrices((s) => ({ ...s, [p.key]: String(sug) }))} style={{ minWidth: 120 }} />
                         </View>
                       ) : null}
-                      <NumberField label={t('form.yourPrice')} value={salePrices[p.key] || ''} onChange={(v) => setSalePrices((s) => ({ ...s, [p.key]: v }))} placeholder={sug != null ? String(sug) : '0'} />
+                      <NumberField
+                        label={t('form.yourPrice')}
+                        value={salePrices[p.key] || ''}
+                        onChange={(v) => {
+                          setSalePrices((s) => ({ ...s, [p.key]: v }));
+                          if (p.key === 'base') setPriceConfirmed(false);
+                        }}
+                        placeholder={sug != null ? String(sug) : '0'}
+                      />
+                      {p.key === 'base' && suspicious ? (
+                        <View style={{ gap: space.sm, backgroundColor: colors.warnBg, borderRadius: 16, padding: space.md }}>
+                          <Text style={[{ fontSize: 14, color: colors.warnInk, lineHeight: 20 }, font.bold]}>
+                            {t('form.suspicious', { price: money(basePrice!), unit: baseLabel, cost: money(cost!.unitCostBase), pk: pkOf(purchaseKey).label })}
+                          </Text>
+                          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                            {sug != null ? <Chip label={t('form.useSuggested', { price: money(sug) })} onPress={() => setSalePrices((s) => ({ ...s, base: String(sug) }))} /> : null}
+                            <Chip label={t('form.priceIsRight')} selected={priceConfirmed} onPress={() => setPriceConfirmed(true)} />
+                          </View>
+                          {errors.price && !priceConfirmed ? <Text style={[{ fontSize: 12, color: colors.dangerInk }, font.bold]}>{errors.price}</Text> : null}
+                        </View>
+                      ) : null}
                       {info ? (
                         info.belowCost ? (
                           <Banner tone="warn" text={t('form.belowCost')} />
@@ -475,7 +533,6 @@ export default function ProductFormScreen({ navigation }: Props) {
               <Card>
                 <Eyebrow>{t('form.summary')}</Eyebrow>
                 <Text style={[{ fontSize: 18, color: colors.ink }, font.heavy]}>{name}</Text>
-                <Row label={t('form.presentation')} value={labelOf('PRESENTATION', presentation)} />
                 <Row label={t('form.baseUnit')} value={baseLabel} />
                 {cost ? <Row label={t('form.costTitle')} value={money(cost.unitCostBase)} strong /> : null}
                 {pks

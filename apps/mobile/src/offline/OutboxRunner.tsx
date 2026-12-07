@@ -2,19 +2,25 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useSession } from '../store/session';
 import { flush } from './outbox';
+import { syncNow } from './sync';
 
-/** Renvoie la file d'attente : au démarrage, au retour dans l'app, puis toutes les 20 s. */
+/**
+ * Synchronisation en arrière-plan : tout au démarrage et au retour dans
+ * l'app, la copie locale chaque minute, et l'envoi de la file toutes les 20 s.
+ */
 export default function OutboxRunner() {
   const { user } = useSession();
   const id = user?.status === 'ACTIVE' ? user.id : null;
   useEffect(() => {
     if (!id) return;
-    const run = () => flush(id).catch(() => {});
-    run();
-    const timer = setInterval(run, 20000);
-    const sub = AppState.addEventListener('change', (s) => s === 'active' && run());
+    const full = () => syncNow(id).catch(() => {});
+    full();
+    const sync = setInterval(full, 60000);
+    const send = setInterval(() => flush(id).catch(() => {}), 20000);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && full());
     return () => {
-      clearInterval(timer);
+      clearInterval(sync);
+      clearInterval(send);
       sub.remove();
     };
   }, [id]);
