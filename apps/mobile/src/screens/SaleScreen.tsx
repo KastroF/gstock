@@ -8,6 +8,8 @@ import type { Product } from '../api/products';
 import type { PaymentMethod, Sale } from '../api/sales';
 import { newKey } from '../api/supplies';
 import { listProducts, applyLocalSale } from '../offline/catalog';
+import { readJSON, writeJSON } from '../offline/storage';
+import { customersApi, type Customer } from '../api/customers';
 import { submit } from '../offline/outbox';
 import { useSession } from '../store/session';
 import { errorText } from './errors';
@@ -38,6 +40,9 @@ export default function SaleScreen({ navigation }: Props) {
   const [received, setReceived] = useState('');
   const [discount, setDiscount] = useState('');
   const [customer, setCustomer] = useState('');
+  const [customerId, setCustomerId] = useState<string | null>(null);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [paidNow, setPaidNow] = useState('');
   const [editing, setEditing] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -53,6 +58,17 @@ export default function SaleScreen({ navigation }: Props) {
       setError(errorText(t, e));
     }
   };
+  // Clients (copie locale : la vente à crédit marche aussi hors connexion).
+  useEffect(() => {
+    customersApi
+      .list()
+      .then((r) => {
+        setCustomers(r.items);
+        writeJSON('gstock.cache.customers', r.items);
+      })
+      .catch(() => readJSON<Customer[]>('gstock.cache.customers', []).then(setCustomers));
+  }, []);
+
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -110,7 +126,12 @@ export default function SaleScreen({ navigation }: Props) {
       payment: {
         method,
         ...(method === 'CASH' && rec != null ? { received: rec } : {}),
-        ...(method === 'CREDIT' && customer.trim() ? { customerName: customer.trim() } : {}),
+        ...(method === 'CREDIT'
+          ? {
+              ...(customerId ? { customerId } : { customerName: customer.trim() }),
+              ...((toInt(paidNow) || 0) > 0 ? { paidNow: toInt(paidNow) } : {}),
+            }
+          : {}),
       },
     };
     try {
@@ -137,6 +158,8 @@ export default function SaleScreen({ navigation }: Props) {
     setReceived('');
     setDiscount('');
     setCustomer('');
+    setCustomerId(null);
+    setPaidNow('');
     setMethod('CASH');
     setResult(null);
     setMode('cart');
@@ -167,7 +190,7 @@ export default function SaleScreen({ navigation }: Props) {
         label={t('sale.confirm')}
         onPress={confirm}
         loading={saving}
-        disabled={method === 'CASH' && change != null && change < 0}
+        disabled={(method === 'CASH' && change != null && change < 0) || (method === 'CREDIT' && (!customer.trim() || (toInt(paidNow) || 0) > total))}
       />
     );
 
@@ -294,8 +317,37 @@ export default function SaleScreen({ navigation }: Props) {
             </Reveal>
           ) : null}
           {method === 'CREDIT' ? (
-            <Reveal index={2}>
-              <Field label={t('sale.customer')} value={customer} onChangeText={setCustomer} placeholder={t('sale.customerPlaceholder')} />
+            <Reveal index={2} style={{ gap: space.sm }}>
+              <Field
+                label={t('customers.pick')}
+                value={customer}
+                onChangeText={(v) => {
+                  setCustomer(v);
+                  setCustomerId(null);
+                }}
+                placeholder={t('sale.customerPlaceholder')}
+              />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {customers
+                  .filter((c) => !customer.trim() || c.name.toLowerCase().includes(customer.trim().toLowerCase()))
+                  .slice(0, 8)
+                  .map((c) => (
+                    <Chip
+                      key={c._id}
+                      label={c.balance > 0 ? `${c.name} · ${money(c.balance)}` : c.name}
+                      selected={customerId === c._id}
+                      onPress={() => {
+                        setCustomerId(c._id);
+                        setCustomer(c.name);
+                      }}
+                    />
+                  ))}
+              </View>
+              {!customerId && customer.trim() ? (
+                <Text style={[{ fontSize: 13, color: colors.violet }, font.bold]}>{t('customers.newCustomer', { name: customer.trim() })}</Text>
+              ) : null}
+              <NumberField label={`${t('customers.paidNow')} (${t('common.optional')})`} value={paidNow} onChange={setPaidNow} placeholder="0" />
+              <Text style={[{ fontSize: 14, color: colors.dangerInk }, font.heavy]}>{t('customers.rest', { amount: money(Math.max(0, total - (toInt(paidNow) || 0))) })}</Text>
             </Reveal>
           ) : null}
           <Reveal index={3}>

@@ -26,7 +26,7 @@ export type Sale = {
   total: number;
   cogs: number;
   grossMargin: number;
-  payment: { method: PaymentMethod; received?: number; change?: number; customerName?: string };
+  payment: { method: PaymentMethod | 'NONE'; received?: number; change?: number; customerName?: string; paidNow?: number; credited?: number };
   status: 'COMPLETED' | 'CANCELLED';
   cancelReason?: string;
   offline: boolean;
@@ -38,6 +38,10 @@ export type Summary = {
   cogs: number;
   grossMargin: number;
   discount: number;
+  estimatedRevenue: number;
+  lossesValue: number;
+  creditSales: number;
+  receivables: number;
   byPayment: Partial<Record<PaymentMethod, { count: number; amount: number }>>;
   top: { productId: string; name: string; qtyBase: number; revenue: number }[];
   openGaps: number;

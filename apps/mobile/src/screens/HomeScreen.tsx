@@ -19,7 +19,8 @@ type Props = NativeStackScreenProps<RootParams, 'Home'>;
 /** Espace commercial : les produits, la valeur du stock et les alertes. */
 export default function HomeScreen({ navigation }: Props) {
   const { t } = useTranslation();
-  const { user, structure, logout } = useSession();
+  const { user, structure } = useSession();
+  const periodic = structure?.settings?.stockMode === 'PERIODIC';
   const [items, setItems] = useState<Product[] | null>(null);
   const [sum, setSum] = useState<Summary | null>(null);
   const [offline, setOffline] = useState(false);
@@ -81,7 +82,11 @@ export default function HomeScreen({ navigation }: Props) {
         items && items.length > 0 ? (
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Button variant="secondary" label={t('home.buy')} onPress={() => navigation.navigate('SupplyForm', {})} style={{ flex: 1 }} />
-            <Button variant="lime" label={t('home.sell')} onPress={() => navigation.navigate('Sale')} style={{ flex: 1.3 }} />
+            {periodic ? (
+              <Button variant="lime" label={t('home.inventory')} onPress={() => navigation.navigate('Inventory')} style={{ flex: 1.3 }} />
+            ) : (
+              <Button variant="lime" label={t('home.sell')} onPress={() => navigation.navigate('Sale')} style={{ flex: 1.3 }} />
+            )}
           </View>
         ) : (
           <Button variant="lime" label={t('products.add')} onPress={() => navigation.navigate('ProductForm')} />
@@ -92,8 +97,8 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={[{ fontSize: 13, color: colors.muted2 }, font.semibold]}>{structure?.name}</Text>
           <Text style={[{ fontSize: 26, color: colors.ink, letterSpacing: -0.4 }, font.heavy]}>{t('home.hello', { name: firstName })}</Text>
         </View>
-        <Pressable onPress={logout} hitSlop={8} style={{ paddingVertical: 8 }} accessibilityRole="button">
-          <Text style={[{ fontSize: 13, color: colors.violet }, font.bold]}>{t('common.logout')}</Text>
+        <Pressable onPress={() => navigation.navigate('Settings')} hitSlop={8} style={{ paddingVertical: 8 }} accessibilityRole="button">
+          <Text style={[{ fontSize: 13, color: colors.violet }, font.bold]}>{t('home.settings')}</Text>
         </Pressable>
       </Reveal>
 
@@ -118,16 +123,31 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={[{ fontSize: 13, color: colors.onInkMuted }, font.semibold]}>{`${t('sales.today')} · ${t('sales.revenue')}`}</Text>
           <Text style={[{ fontSize: 34, color: '#fff', letterSpacing: -0.6 }, font.heavy]}>{sum ? money(sum.revenue) : '—'}</Text>
           {sum ? (
-            <Text style={[{ fontSize: 13, color: colors.lime }, font.bold]}>{`${t('sales.margin')} ${money(sum.grossMargin)} · ${t('sales.count')} ${qty(sum.count)}`}</Text>
+            <Text style={[{ fontSize: 13, color: colors.lime }, font.bold]}>
+              {[`${t('sales.margin')} ${money(sum.grossMargin)}`, `${t('sales.count')} ${qty(sum.count)}`, sum.estimatedRevenue ? t('home.estimated', { amount: money(sum.estimatedRevenue) }) : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
           ) : null}
         </Pressable>
         <View style={{ flexDirection: 'row', gap: space.md }}>
           <Kpi label={t('products.kpiValue')} value={money(kpis.value)} />
           <Kpi label={t('products.kpiLow')} value={qty(kpis.low)} alert={kpis.low > 0} onPress={() => setLowOnly(true)} />
         </View>
+        <Pressable
+          onPress={() => navigation.navigate('Customers')}
+          disabled={offline}
+          accessibilityRole="button"
+          style={{ borderRadius: 16, backgroundColor: colors.inkSoft, padding: space.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={[{ fontSize: 13, color: colors.onInkMuted }, font.semibold]}>{`${t('home.receivables')} →`}</Text>
+          <Text style={[{ fontSize: 18, color: sum?.receivables ? colors.lime : '#fff' }, font.heavy]}>{sum ? money(sum.receivables) : '—'}</Text>
+        </Pressable>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Pressable onPress={() => navigation.navigate('Sales')} accessibilityRole="button" hitSlop={6} disabled={offline}>
             <Text style={[{ fontSize: 14, color: colors.lime }, font.bold]}>{t('sales.seeAll')}</Text>
+          </Pressable>
+          <Pressable onPress={() => navigation.navigate('Inventory')} accessibilityRole="button" hitSlop={6} disabled={offline}>
+            <Text style={[{ fontSize: 14, color: '#E4DEF7' }, font.bold]}>{`${t('home.inventory')} →`}</Text>
           </Pressable>
           <Pressable onPress={() => navigation.navigate('Supplies')} accessibilityRole="button" hitSlop={6} disabled={offline}>
             <Text style={[{ fontSize: 14, color: '#E4DEF7' }, font.bold]}>{t('home.supplies')}</Text>
