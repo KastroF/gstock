@@ -9,9 +9,19 @@
 /* Begin PBXBuildFile section */
 		0C80B921A6F3F58F76C31292 /* libPods-GStock.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-GStock.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		1AD9685E65E8B5BD800C35BC /* IBMPlexSansArabic-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 62BFA8A1F5F9338233550F7A /* IBMPlexSansArabic-Bold.ttf */; };
+		1EC168EFBA23022E87A67478 /* IBMPlexSansArabic-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E225B9234CEA92FE3D4FA951 /* IBMPlexSansArabic-SemiBold.ttf */; };
+		3AE0EC29F2BFB0274016C98A /* IBMPlexSansArabic-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BC7D3EFAD76111EBB43F6FF6 /* IBMPlexSansArabic-Regular.ttf */; };
+		523FF7B90D9EBCEA7D2D7861 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
+		58423B5E6683C2C7394D8C4B /* Manrope-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A50D335AA420D947B543B8CB /* Manrope-ExtraBold.ttf */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
+		789D65AC16FEA542BFFC6D96 /* IBMPlexSansArabic-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B233157B8D70521B1D0BBC8D /* IBMPlexSansArabic-Medium.ttf */; };
+		7FCA6A3BC96AE3F4CE0899D4 /* Manrope-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 917782F7AE3CB1E291DD97DF /* Manrope-Medium.ttf */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		C33A8AA323762EE7E8CC9615 /* Manrope-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 699A49732880D5EAA3930E7F /* Manrope-Regular.ttf */; };
+		CADC741A869B19A62F742BD7 /* Manrope-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D1FB61DAF40FF00659461556 /* Manrope-SemiBold.ttf */; };
+		D7EEF1DB41F408756D9313C5 /* Manrope-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E7548D4490148BDFAC2B320B /* Manrope-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,9 +32,18 @@
 		3B4392A12AC88292D35C810B /* Pods-GStock.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GStock.debug.xcconfig"; path = "Target Support Files/Pods-GStock/Pods-GStock.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-GStock.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GStock.release.xcconfig"; path = "Target Support Files/Pods-GStock/Pods-GStock.release.xcconfig"; sourceTree = "<group>"; };
 		5DCACB8F33CDC322A6C60F78 /* libPods-GStock.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-GStock.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		62BFA8A1F5F9338233550F7A /* IBMPlexSansArabic-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "IBMPlexSansArabic-Bold.ttf"; path = "../assets/fonts/IBMPlexSansArabic-Bold.ttf"; sourceTree = "<group>"; };
+		699A49732880D5EAA3930E7F /* Manrope-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Manrope-Regular.ttf"; path = "../assets/fonts/Manrope-Regular.ttf"; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = GStock/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = GStock/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = GStock/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		917782F7AE3CB1E291DD97DF /* Manrope-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Manrope-Medium.ttf"; path = "../assets/fonts/Manrope-Medium.ttf"; sourceTree = "<group>"; };
+		A50D335AA420D947B543B8CB /* Manrope-ExtraBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Manrope-ExtraBold.ttf"; path = "../assets/fonts/Manrope-ExtraBold.ttf"; sourceTree = "<group>"; };
+		B233157B8D70521B1D0BBC8D /* IBMPlexSansArabic-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "IBMPlexSansArabic-Medium.ttf"; path = "../assets/fonts/IBMPlexSansArabic-Medium.ttf"; sourceTree = "<group>"; };
+		BC7D3EFAD76111EBB43F6FF6 /* IBMPlexSansArabic-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "IBMPlexSansArabic-Regular.ttf"; path = "../assets/fonts/IBMPlexSansArabic-Regular.ttf"; sourceTree = "<group>"; };
+		D1FB61DAF40FF00659461556 /* Manrope-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Manrope-SemiBold.ttf"; path = "../assets/fonts/Manrope-SemiBold.ttf"; sourceTree = "<group>"; };
+		E225B9234CEA92FE3D4FA951 /* IBMPlexSansArabic-SemiBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "IBMPlexSansArabic-SemiBold.ttf"; path = "../assets/fonts/IBMPlexSansArabic-SemiBold.ttf"; sourceTree = "<group>"; };
+		E7548D4490148BDFAC2B320B /* Manrope-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Manrope-Bold.ttf"; path = "../assets/fonts/Manrope-Bold.ttf"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -62,6 +81,22 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		5E48679DFC67453FF12FB695 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				62BFA8A1F5F9338233550F7A /* IBMPlexSansArabic-Bold.ttf */,
+				B233157B8D70521B1D0BBC8D /* IBMPlexSansArabic-Medium.ttf */,
+				BC7D3EFAD76111EBB43F6FF6 /* IBMPlexSansArabic-Regular.ttf */,
+				E225B9234CEA92FE3D4FA951 /* IBMPlexSansArabic-SemiBold.ttf */,
+				E7548D4490148BDFAC2B320B /* Manrope-Bold.ttf */,
+				A50D335AA420D947B543B8CB /* Manrope-ExtraBold.ttf */,
+				917782F7AE3CB1E291DD97DF /* Manrope-Medium.ttf */,
+				699A49732880D5EAA3930E7F /* Manrope-Regular.ttf */,
+				D1FB61DAF40FF00659461556 /* Manrope-SemiBold.ttf */,
+			);
+			name = Fonts;
+			sourceTree = "<group>";
+		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
 			isa = PBXGroup;
 			children = (
@@ -77,6 +112,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				5E48679DFC67453FF12FB695 /* Fonts */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -162,6 +198,16 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				523FF7B90D9EBCEA7D2D7861 /* PrivacyInfo.xcprivacy in Resources */,
+				1AD9685E65E8B5BD800C35BC /* IBMPlexSansArabic-Bold.ttf in Resources */,
+				789D65AC16FEA542BFFC6D96 /* IBMPlexSansArabic-Medium.ttf in Resources */,
+				3AE0EC29F2BFB0274016C98A /* IBMPlexSansArabic-Regular.ttf in Resources */,
+				1EC168EFBA23022E87A67478 /* IBMPlexSansArabic-SemiBold.ttf in Resources */,
+				D7EEF1DB41F408756D9313C5 /* Manrope-Bold.ttf in Resources */,
+				58423B5E6683C2C7394D8C4B /* Manrope-ExtraBold.ttf in Resources */,
+				7FCA6A3BC96AE3F4CE0899D4 /* Manrope-Medium.ttf in Resources */,
+				C33A8AA323762EE7E8CC9615 /* Manrope-Regular.ttf in Resources */,
+				CADC741A869B19A62F742BD7 /* Manrope-SemiBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -275,7 +321,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.gstock.app";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gstock.app;
 				PRODUCT_NAME = GStock;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -304,7 +350,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.gstock.app";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gstock.app;
 				PRODUCT_NAME = GStock;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;
@@ -374,6 +420,10 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_CFLAGS = (
+					"$(inherited)",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
+				);
 				OTHER_CPLUSPLUSFLAGS = (
 					"$(OTHER_CFLAGS)",
 					"-DFOLLY_NO_CONFIG",
@@ -381,8 +431,13 @@
 					"-DFOLLY_USE_LIBCPP=1",
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
 				);
+				PODFILE_DIR = "$(SRCROOT)";
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
+				USE_HERMES = true;
 			};
 			name = Debug;
 		};
@@ -439,6 +494,10 @@
 					"\"$(inherited)\"",
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
+				OTHER_CFLAGS = (
+					"$(inherited)",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
+				);
 				OTHER_CPLUSPLUSFLAGS = (
 					"$(OTHER_CFLAGS)",
 					"-DFOLLY_NO_CONFIG",
@@ -446,8 +505,12 @@
 					"-DFOLLY_USE_LIBCPP=1",
 					"-DFOLLY_CFG_NO_COROUTINES=1",
 					"-DFOLLY_HAVE_CLOCK_GETTIME=1",
+					"-DRCT_REMOVE_LEGACY_ARCH=1",
 				);
+				PODFILE_DIR = "$(SRCROOT)";
+				REACT_NATIVE_PATH = "${PODS_ROOT}/../../node_modules/react-native";
 				SDKROOT = iphoneos;
+				USE_HERMES = true;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;

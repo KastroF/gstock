@@ -3,6 +3,7 @@ import { session } from "./api";
 import Login from "./admin/Login";
 import Layout from "./admin/Layout";
 import Requests from "./admin/Requests";
+import Landing from "./site/Landing";
 
 function Protected({ children }: { children: JSX.Element }) {
   return session.get() ? children : <Navigate to="/login" replace />;
@@ -23,7 +24,8 @@ export default function App() {
         <Route index element={<Navigate to="demandes" replace />} />
         <Route path="demandes" element={<Requests />} />
       </Route>
-      <Route path="*" element={<Navigate to="/admin" replace />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

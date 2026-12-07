@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { BUSINESS_TYPES, normalizePhone } from '@gstock/shared';
-import { BackButton, Banner, Button, Chip, Field, Screen, Title } from '../components/ui';
+import { BackButton, Banner, Body, Button, Chip, Field, Reveal, Screen, Steps, Title } from '../components/ui';
 import { useSession } from '../store/session';
 import { colors, font } from '../theme/tokens';
 import { errorText, fieldErrors } from './errors';
@@ -44,7 +44,7 @@ export default function RegisterScreen({ navigation }: Props) {
     businessType: '',
     businessTypeOther: '',
     district: '',
-    city: 'Libreville',
+    city: '',
     description: '',
   });
   const set = (k: keyof Form) => (v: string) => {
@@ -107,74 +107,128 @@ export default function RegisterScreen({ navigation }: Props) {
           <Button label={t('register.submit')} onPress={submit} loading={busy} />
         )
       }>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <BackButton onPress={() => (step === 2 ? setStep(1) : navigation.goBack())} />
-        <View style={{ flex: 1, gap: 6 }}>
+        <View style={{ flex: 1, gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.muted2, ...font.bold }}>
             {t('register.stepOf', { current: step, total: 2 })} · {step === 1 ? t('register.stepOwner') : t('register.stepBusiness')}
           </Text>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            <View style={{ flex: 1, height: 5, borderRadius: 9, backgroundColor: colors.violet }} />
-            <View style={{ flex: 1, height: 5, borderRadius: 9, backgroundColor: step === 2 ? colors.violet : colors.lilac }} />
-          </View>
+          <Steps current={step} total={2} />
         </View>
       </View>
-      <Title>{t('register.title')}</Title>
+      <Reveal key={`title-${step}`}>
+        <View style={{ gap: 6 }}>
+          <Title>{t('register.title')}</Title>
+          <Body>{step === 1 ? t('register.ownerSubtitle') : t('register.businessSubtitle')}</Body>
+        </View>
+      </Reveal>
 
       {step === 1 ? (
-        <View style={{ gap: 16 }}>
-          <Field label={t('register.fullName')} value={f.fullName} onChangeText={set('fullName')} error={errors.fullName} autoComplete="name" />
-          <Field
-            label={t('register.phone')}
-            hint={t('register.phoneHint')}
-            value={f.phone}
-            onChangeText={set('phone')}
-            error={errors.phone}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-          />
-          <Field
-            label={t('register.password')}
-            hint={t('register.passwordHint')}
-            value={f.password}
-            onChangeText={set('password')}
-            error={errors.password}
-            secureTextEntry
-            autoComplete="new-password"
-          />
+        <View key="step1" style={{ gap: 18 }}>
+          <Reveal index={1}>
+            <Field
+              label={t('register.fullName')}
+              placeholder={t('register.fullNamePlaceholder')}
+              value={f.fullName}
+              onChangeText={set('fullName')}
+              error={errors.fullName}
+              autoComplete="name"
+              autoCapitalize="words"
+            />
+          </Reveal>
+          <Reveal index={2}>
+            <Field
+              label={t('register.phone')}
+              prefix="+241"
+              placeholder={t('register.phonePlaceholder')}
+              hint={t('register.phoneHint')}
+              value={f.phone}
+              onChangeText={set('phone')}
+              error={errors.phone}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+            />
+          </Reveal>
+          <Reveal index={3}>
+            <Field
+              label={t('register.password')}
+              placeholder={t('register.passwordPlaceholder')}
+              value={f.password}
+              onChangeText={set('password')}
+              error={errors.password}
+              password
+              autoComplete="new-password"
+              textContentType="newPassword"
+            />
+          </Reveal>
         </View>
       ) : (
-        <View style={{ gap: 16 }}>
-          <Field label={t('register.businessName')} value={f.name} onChangeText={set('name')} error={errors['business.name']} />
-          <View style={{ gap: 8 }}>
-            <Text style={{ fontSize: 13, color: colors.ink, ...font.bold }}>{t('register.businessType')}</Text>
-            <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {BUSINESS_TYPES.map((bt) => (
-                <Chip key={bt} label={t(`businessTypes.${bt}`)} selected={f.businessType === bt} onPress={() => set('businessType')(bt)} />
-              ))}
+        <View key="step2" style={{ gap: 18 }}>
+          <Reveal index={1}>
+            <Field
+              label={t('register.businessName')}
+              placeholder={t('register.businessNamePlaceholder')}
+              value={f.name}
+              onChangeText={set('name')}
+              error={errors['business.name']}
+              autoCapitalize="words"
+            />
+          </Reveal>
+          <Reveal index={2}>
+            <View style={{ gap: 10 }}>
+              <Text style={{ fontSize: 13, color: colors.ink, ...font.bold }}>{t('register.businessType')}</Text>
+              <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {BUSINESS_TYPES.map((bt) => (
+                  <Chip key={bt} label={t(`businessTypes.${bt}`)} selected={f.businessType === bt} onPress={() => set('businessType')(bt)} />
+                ))}
+              </View>
+              {errors['business.businessType'] ? (
+                <Text style={{ fontSize: 12, color: colors.dangerInk, ...font.bold }}>{errors['business.businessType']}</Text>
+              ) : null}
             </View>
-            {errors['business.businessType'] ? (
-              <Text style={{ fontSize: 12, color: colors.dangerInk, ...font.bold }}>{errors['business.businessType']}</Text>
-            ) : null}
-          </View>
+          </Reveal>
           {f.businessType === 'AUTRE' ? (
-            <Field label={t('register.businessTypeOther')} value={f.businessTypeOther} onChangeText={set('businessTypeOther')} error={errors['business.businessTypeOther']} />
+            <Reveal>
+              <Field
+                label={t('register.businessTypeOther')}
+                placeholder={t('register.businessTypeOtherPlaceholder')}
+                value={f.businessTypeOther}
+                onChangeText={set('businessTypeOther')}
+                error={errors['business.businessTypeOther']}
+              />
+            </Reveal>
           ) : null}
-          <View style={{ flexDirection: 'row', gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Field label={t('register.district')} value={f.district} onChangeText={set('district')} error={errors['business.district']} />
+          <Reveal index={3}>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Field
+                  label={t('register.district')}
+                  placeholder={t('register.districtPlaceholder')}
+                  value={f.district}
+                  onChangeText={set('district')}
+                  error={errors['business.district']}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field
+                  label={t('register.city')}
+                  placeholder={t('register.cityPlaceholder')}
+                  value={f.city}
+                  onChangeText={set('city')}
+                  error={errors['business.city']}
+                />
+              </View>
             </View>
-            <View style={{ flex: 1 }}>
-              <Field label={t('register.city')} value={f.city} onChangeText={set('city')} error={errors['business.city']} />
-            </View>
-          </View>
-          <Field
-            label={`${t('register.description')} (${t('common.optional')})`}
-            placeholder={t('register.descriptionHint')}
-            value={f.description}
-            onChangeText={set('description')}
-            multiline
-          />
+          </Reveal>
+          <Reveal index={4}>
+            <Field
+              label={`${t('register.description')} (${t('common.optional')})`}
+              placeholder={t('register.descriptionHint')}
+              value={f.description}
+              onChangeText={set('description')}
+              multiline
+            />
+          </Reveal>
         </View>
       )}
       {error ? <Banner text={error} /> : null}

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Banner, Button, Field, Logo } from '../components/ui';
+import { Banner, Button, Field, Logo, Pulse, Reveal } from '../components/ui';
 import { useSession } from '../store/session';
 import { colors, font, radius, space } from '../theme/tokens';
 import { isRTL } from '../i18n';
@@ -57,49 +57,55 @@ export default function PendingScreen() {
       contentContainerStyle={{ flexGrow: 1, padding: space.xl, paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.xl, gap: space.xl }}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.violet} />}>
+      <StatusBar barStyle="dark-content" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <Logo size={40} />
+        <Logo size={40} animated />
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: 13, color: colors.muted2, ...font.semibold }}>{user?.fullName}</Text>
           <Text style={{ fontSize: 17, color: colors.ink, ...font.heavy }}>{structure?.name}</Text>
         </View>
       </View>
 
+      <Reveal index={1}>
       <View style={{ borderRadius: radius.sheet, backgroundColor: colors.surface, padding: space.xl, gap: space.md }}>
-        <View style={{ alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: tone }}>
-          <Text style={{ fontSize: 12, color: toneInk, ...font.heavy }}>{t(`pending.${status}_title`)}</Text>
+        <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: tone }}>
+          {status === 'PENDING' ? <Pulse color={toneInk} size={8} /> : null}
+          <Text style={{ fontSize: 12, color: toneInk, ...font.bold }}>
+            {status === 'PENDING' ? t('pending.waiting') : t(`pending.${status}_title`)}
+          </Text>
         </View>
-        <Text style={{ fontSize: 26, lineHeight: 32, color: colors.ink, ...font.heavy }}>{t(`pending.${status}_title`)}</Text>
-        <Text style={{ fontSize: 15, lineHeight: 22, color: colors.muted }}>{t(`pending.${status}_body`)}</Text>
+        <Text style={{ fontSize: 28, lineHeight: 36, letterSpacing: -0.5, color: colors.ink, ...font.heavy }}>{t(`pending.${status}_title`)}</Text>
+        <Text style={{ fontSize: 15, lineHeight: 23, color: colors.muted, ...font.medium }}>{t(`pending.${status}_body`)}</Text>
         {structure?.createdAt ? (
-          <Text style={{ fontSize: 13, color: colors.muted2 }}>
+          <Text style={{ fontSize: 13, color: colors.muted2, ...font.medium }}>
             {t('pending.submittedOn', { date: new Date(structure.createdAt).toLocaleDateString(i18n.language === 'ar' ? 'ar' : 'fr-FR') })}
           </Text>
         ) : null}
         {reason ? (
           <View style={{ gap: 4 }}>
             <Text style={{ fontSize: 13, color: colors.ink, ...font.bold }}>{t('pending.reason')}</Text>
-            <Text style={{ fontSize: 15, color: colors.ink }}>{reason}</Text>
+            <Text style={{ fontSize: 15, color: colors.ink, ...font.semibold }}>{reason}</Text>
           </View>
         ) : null}
       </View>
+      </Reveal>
 
       {status === 'INFO_REQUESTED' && structure?.infoRequest ? (
-        <View style={{ gap: space.lg }}>
+        <Reveal index={2} style={{ gap: space.lg }}>
           <View style={{ borderRadius: radius.card, backgroundColor: colors.ink, padding: space.lg, gap: 6 }}>
             <Text style={{ fontSize: 12, color: colors.onInkMuted, ...font.bold }}>{t('pending.adminMessage')}</Text>
             <Text style={{ fontSize: 16, lineHeight: 23, color: '#fff', ...font.semibold }}>{structure.infoRequest.message}</Text>
           </View>
-          <Field label={t('pending.answer')} value={answer} onChangeText={setAnswer} multiline />
+          <Field label={t('pending.answer')} placeholder={t('pending.answerPlaceholder')} value={answer} onChangeText={setAnswer} multiline />
           <Button label={t('pending.sendAnswer')} onPress={sendAnswer} loading={busy} disabled={!answer.trim()} />
-        </View>
+        </Reveal>
       ) : null}
 
       {error ? <Banner text={error} /> : null}
 
       <View style={{ marginTop: 'auto', gap: space.md }}>
         <Button variant="secondary" label={t('pending.refresh')} onPress={refresh} loading={refreshing} />
-        <Button variant="ghost" label={t('common.logout')} onPress={logout} style={{ minHeight: 48 }} />
+        <Button variant="ghost" label={t('common.logout')} onPress={logout} />
       </View>
     </ScrollView>
   );

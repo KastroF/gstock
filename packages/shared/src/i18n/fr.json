@@ -9,7 +9,9 @@
     "retry": "Réessayer",
     "loading": "Chargement…",
     "currency": "F",
-    "optional": "facultatif"
+    "optional": "facultatif",
+    "show": "Afficher",
+    "hide": "Masquer"
   },
   "language": {
     "title": "Choisissez votre langue",
@@ -20,14 +22,22 @@
   "welcome": {
     "tagline": "Vos produits, votre stock, vos ventes et vos bénéfices, depuis votre téléphone.",
     "signUp": "Créer mon commerce",
-    "signIn": "J'ai déjà un compte"
+    "signIn": "J'ai déjà un compte",
+    "eyebrow": "Gestion commerciale",
+    "headline": "Votre commerce, sous contrôle.",
+    "f1": "Produits, cartons et unités",
+    "f2": "Prix de vente suggéré",
+    "f3": "Ventes, stock et bénéfices"
   },
   "login": {
     "title": "Connexion",
     "phone": "Numéro de téléphone",
     "password": "Mot de passe",
     "submit": "Se connecter",
-    "noAccount": "Pas encore de compte ? Créer mon commerce"
+    "noAccount": "Pas encore de compte ? Créer mon commerce",
+    "subtitle": "Heureux de vous revoir.",
+    "phonePlaceholder": "077 12 34 56",
+    "passwordPlaceholder": "Votre mot de passe"
   },
   "register": {
     "title": "Créer mon commerce",
@@ -46,7 +56,16 @@
     "city": "Ville",
     "description": "Description",
     "descriptionHint": "Ce que vous vendez, depuis quand…",
-    "submit": "Envoyer ma demande"
+    "submit": "Envoyer ma demande",
+    "ownerSubtitle": "Vos informations de connexion.",
+    "businessSubtitle": "Présentez votre commerce à l'équipe G-STOCK.",
+    "fullNamePlaceholder": "Ex. : Awa Diallo",
+    "phonePlaceholder": "077 12 34 56",
+    "passwordPlaceholder": "6 caractères minimum",
+    "businessNamePlaceholder": "Ex. : Supérette Bon Prix",
+    "businessTypeOtherPlaceholder": "Ex. : Quincaillerie",
+    "districtPlaceholder": "Ex. : Nzeng-Ayong",
+    "cityPlaceholder": "Ex. : Libreville"
   },
   "businessTypes": {
     "EPICERIE": "Épicerie",
@@ -72,7 +91,9 @@
     "answer": "Votre réponse",
     "sendAnswer": "Envoyer ma réponse",
     "refresh": "Actualiser",
-    "submittedOn": "Envoyée le {{date}}"
+    "submittedOn": "Envoyée le {{date}}",
+    "answerPlaceholder": "Écrivez votre réponse ici",
+    "waiting": "En cours d'examen"
   },
   "home": {
     "hello": "Bonjour, {{name}}",

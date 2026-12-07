@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { Body, Logo, Screen, Title } from '../components/ui';
+import { Body, Logo, Reveal, Screen, Title } from '../components/ui';
 import { useSession } from '../store/session';
 import { colors, font, radius } from '../theme/tokens';
 import { Language } from '../i18n';
@@ -16,13 +16,13 @@ export default function LanguageScreen() {
   ];
   return (
     <Screen>
-      <Logo />
-      <View style={{ gap: 8 }}>
+      <Logo animated />
+      <Reveal index={1} style={{ gap: 8 }}>
         <Title>{t('language.title')}</Title>
-        <Text style={{ fontSize: 22, color: colors.muted, ...font.bold }}>اختر لغتك</Text>
+        <Text style={{ fontSize: 22, color: colors.muted, fontFamily: 'IBMPlexSansArabic-Bold' }}>اختر لغتك</Text>
         <Body>{t('language.subtitle')}</Body>
-      </View>
-      <View style={{ gap: 12 }}>
+      </Reveal>
+      <Reveal index={2} style={{ gap: 12 }}>
         {options.map((o) => (
           <Pressable
             key={o.code}
@@ -39,11 +39,11 @@ export default function LanguageScreen() {
               alignItems: 'center',
               justifyContent: 'space-between',
             })}>
-            <Text style={{ fontSize: 22, color: colors.ink, ...font.heavy }}>{o.label}</Text>
-            <Text style={{ fontSize: 15, color: colors.muted2, ...font.semibold }}>{o.sample}</Text>
+            <Text style={{ fontSize: 22, color: colors.ink, fontFamily: o.code === 'ar' ? 'IBMPlexSansArabic-Bold' : 'Manrope-ExtraBold' }}>{o.label}</Text>
+            <Text style={{ fontSize: 15, color: colors.muted2, fontFamily: o.code === 'ar' ? 'IBMPlexSansArabic-Medium' : 'Manrope-SemiBold' }}>{o.sample}</Text>
           </Pressable>
         ))}
-      </View>
+      </Reveal>
     </Screen>
   );
 }

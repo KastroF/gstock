@@ -24,7 +24,8 @@
 body { margin: 0; }
 button, input, textarea, select { font: inherit; color: inherit; }
 a { color: var(--violet); }
-.num { font-variant-numeric: tabular-nums; }
+/* Montants : toujours lus de gauche à droite, même dans une phrase en arabe (« 1 350 F » et non « F 350 1 »). */
+.num { font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
 
 .btn { height: 48px; padding: 0 20px; border-radius: 999px; border: none; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }

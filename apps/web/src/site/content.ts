@@ -1,0 +1,163 @@
+/** Textes du site vitrine, en français et en arabe. */
+export type Lang = "fr" | "ar";
+
+export const content = {
+  fr: {
+    nav: { features: "Fonctionnalités", how: "Comment ça marche", field: "Sur le terrain", cta: "Créer mon commerce", lang: "العربية" },
+    hero: {
+      eyebrow: "Gestion commerciale pour les commerces",
+      title: "Votre commerce, sous contrôle. Depuis votre téléphone.",
+      lead: "Produits, stock, ventes, dépenses et bénéfices au même endroit. G-STOCK calcule vos coûts de revient et vous propose le bon prix de vente.",
+      primary: "Créer mon commerce",
+      secondary: "Voir les fonctionnalités",
+      note: "Inscription gratuite · validation par l'équipe G-STOCK",
+    },
+    phone: {
+      product: "Lait en boîte",
+      sub: "Acheté en carton de 24 · vendu à la boîte",
+      carton: "Carton",
+      fees: "Transport et livraison",
+      cost: "Coût de revient · 1 boîte",
+      method: "Marge sur le coût · 20 %",
+      suggested: "Prix de vente recommandé",
+      margin: "Marge",
+      accept: "Accepter 1 350 F",
+    },
+    audience: {
+      title: "Pensé pour",
+      items: ["Épiceries", "Supérettes", "Boutiques", "Restaurants", "Bars", "Snacks", "Boîtes de nuit"],
+    },
+    features: {
+      eyebrow: "Fonctionnalités",
+      title: "Tout ce qu'il faut pour savoir si votre commerce gagne de l'argent.",
+      items: [
+        { t: "Produits et conditionnements", d: "Achetez au carton, vendez à l'unité. Les conversions et le stock se calculent tout seuls." },
+        { t: "Coût de revient réel", d: "Prix d'achat, transport, livraison, déplacement : chaque franc est réparti sur les bons produits, une seule fois." },
+        { t: "Prix de vente suggéré", d: "Choisissez votre marge, G-STOCK propose le prix. Vous gardez toujours le dernier mot." },
+        { t: "Ventes et stock en temps réel", d: "Chaque vente sort du stock automatiquement. Ruptures et produits à renouveler sont signalés." },
+        { t: "Inventaire périodique", d: "Comptez ce qui reste : G-STOCK calcule l'écart et vous aide à distinguer ventes, pertes et casse." },
+        { t: "Bénéfices et dépenses", d: "Chiffre d'affaires, marge brute, dépenses et résultat estimé, jour après jour." },
+      ],
+    },
+    pricing: {
+      eyebrow: "Prix de vente suggéré",
+      title: "Le bon prix, sans calculatrice.",
+      lead: "Indiquez ce que vous avez payé et ce que vous voulez gagner. G-STOCK affiche le calcul complet et la méthode utilisée.",
+      rows: [
+        ["Carton de 24 boîtes", "24 000 F"],
+        ["Transport et livraison", "+ 3 000 F"],
+        ["Coût de revient par boîte", "1 125 F"],
+        ["Marge souhaitée sur le coût", "20 %"],
+      ],
+      result: "Prix suggéré",
+      resultValue: "1 350 F",
+      detail: "Marge de 225 F par boîte · taux de marque 16,7 %",
+    },
+    field: {
+      eyebrow: "Sur le terrain",
+      title: "Fait pour les vraies conditions du commerce.",
+      items: [
+        { t: "Même sans internet", d: "Pas de réseau ? Les ventes sont enregistrées sur le téléphone et envoyées dès que la connexion revient." },
+        { t: "En français et en arabe", d: "Toute l'application passe en arabe, de droite à gauche, en un geste." },
+        { t: "Parlez au lieu d'écrire", d: "Bientôt : dictez vos produits et vos achats en note vocale, G-STOCK remplit le formulaire." },
+      ],
+      soon: "Bientôt",
+    },
+    how: {
+      eyebrow: "Comment ça marche",
+      title: "Trois étapes pour démarrer.",
+      steps: [
+        { t: "Inscrivez votre commerce", d: "Depuis l'application : votre nom, votre numéro, votre commerce. Aucun code SMS à attendre." },
+        { t: "L'équipe valide", d: "G-STOCK vérifie votre demande. Vous êtes notifié dès que votre commerce est activé." },
+        { t: "Gérez au quotidien", d: "Ajoutez vos produits, votre stock de départ, et enregistrez vos ventes." },
+      ],
+    },
+    final: {
+      title: "Prêt à reprendre le contrôle de votre stock ?",
+      lead: "L'application arrive sur Google Play et l'App Store.",
+      store1: "Google Play",
+      store2: "App Store",
+      soon: "Bientôt disponible",
+    },
+    footer: { rights: "G-STOCK · Gestion commerciale intelligente", admin: "Espace administration" },
+  },
+  ar: {
+    nav: { features: "الميزات", how: "كيف يعمل", field: "في الميدان", cta: "إنشاء متجري", lang: "Français" },
+    hero: {
+      eyebrow: "إدارة تجارية للمتاجر",
+      title: "متجرك تحت السيطرة. من هاتفك.",
+      lead: "المنتجات والمخزون والمبيعات والمصاريف والأرباح في مكان واحد. يحسب G‑STOCK تكلفة منتجاتك ويقترح عليك سعر البيع المناسب.",
+      primary: "إنشاء متجري",
+      secondary: "اكتشف الميزات",
+      note: "تسجيل مجاني · موافقة من فريق G‑STOCK",
+    },
+    phone: {
+      product: "حليب معلّب",
+      sub: "يُشترى بالكرتونة من 24 · يُباع بالعلبة",
+      carton: "كرتونة",
+      fees: "النقل والتوصيل",
+      cost: "التكلفة · علبة واحدة",
+      method: "هامش على التكلفة · 20 %",
+      suggested: "سعر البيع المقترح",
+      margin: "الهامش",
+      accept: "قبول 1 350 ف",
+    },
+    audience: {
+      title: "مصمم من أجل",
+      items: ["البقالات", "المتاجر الصغيرة", "المحلات", "المطاعم", "الحانات", "مطاعم الوجبات الخفيفة", "الملاهي الليلية"],
+    },
+    features: {
+      eyebrow: "الميزات",
+      title: "كل ما تحتاجه لتعرف إن كان متجرك يربح.",
+      items: [
+        { t: "المنتجات والتعبئة", d: "اشترِ بالكرتونة وبِع بالوحدة. التحويلات والمخزون تُحسب تلقائيًا." },
+        { t: "التكلفة الحقيقية", d: "سعر الشراء والنقل والتوصيل والتنقل: كل فرنك يوزَّع على المنتجات الصحيحة، مرة واحدة فقط." },
+        { t: "سعر بيع مقترح", d: "اختر هامشك، ويقترح G‑STOCK السعر. القرار الأخير لك دائمًا." },
+        { t: "المبيعات والمخزون لحظيًا", d: "كل عملية بيع تُخصم من المخزون تلقائيًا. يُنبَّه إلى النفاد والمنتجات التي يجب تجديدها." },
+        { t: "الجرد الدوري", d: "عُدّ ما تبقّى: يحسب G‑STOCK الفرق ويساعدك على التمييز بين المبيعات والخسائر والكسر." },
+        { t: "الأرباح والمصاريف", d: "رقم الأعمال والهامش الإجمالي والمصاريف والنتيجة التقديرية، يومًا بيوم." },
+      ],
+    },
+    pricing: {
+      eyebrow: "سعر البيع المقترح",
+      title: "السعر المناسب، بدون آلة حاسبة.",
+      lead: "أدخل ما دفعته وما تريد ربحه. يعرض G‑STOCK الحساب كاملًا والطريقة المستخدمة.",
+      rows: [
+        ["كرتونة من 24 علبة", "24 000 ف"],
+        ["النقل والتوصيل", "+ 3 000 ف"],
+        ["تكلفة العلبة الواحدة", "1 125 ف"],
+        ["الهامش المطلوب على التكلفة", "20 %"],
+      ],
+      result: "السعر المقترح",
+      resultValue: "1 350 ف",
+      detail: "هامش 225 ف للعلبة · نسبة الربح من السعر 16,7 %",
+    },
+    field: {
+      eyebrow: "في الميدان",
+      title: "مصمم لظروف التجارة الحقيقية.",
+      items: [
+        { t: "حتى بدون إنترنت", d: "لا توجد شبكة؟ تُسجَّل المبيعات على الهاتف وتُرسل فور عودة الاتصال." },
+        { t: "بالفرنسية والعربية", d: "يتحول التطبيق بالكامل إلى العربية، من اليمين إلى اليسار، بلمسة واحدة." },
+        { t: "تكلّم بدل أن تكتب", d: "قريبًا: أملِ منتجاتك ومشترياتك برسالة صوتية، ويملأ G‑STOCK النموذج." },
+      ],
+      soon: "قريبًا",
+    },
+    how: {
+      eyebrow: "كيف يعمل",
+      title: "ثلاث خطوات للبدء.",
+      steps: [
+        { t: "سجّل متجرك", d: "من التطبيق: اسمك ورقمك ومتجرك. بدون انتظار رمز عبر الرسائل." },
+        { t: "يوافق الفريق", d: "يراجع G‑STOCK طلبك. يصلك إشعار فور تفعيل متجرك." },
+        { t: "أدِر يوميًا", d: "أضف منتجاتك ومخزونك الأولي، وسجّل مبيعاتك." },
+      ],
+    },
+    final: {
+      title: "مستعد لاستعادة السيطرة على مخزونك؟",
+      lead: "التطبيق قادم إلى Google Play و App Store.",
+      store1: "Google Play",
+      store2: "App Store",
+      soon: "قريبًا",
+    },
+    footer: { rights: "G‑STOCK · إدارة تجارية ذكية", admin: "مساحة الإدارة" },
+  },
+};

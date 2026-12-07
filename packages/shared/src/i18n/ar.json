@@ -9,7 +9,9 @@
     "retry": "إعادة المحاولة",
     "loading": "جارٍ التحميل…",
     "currency": "ف",
-    "optional": "اختياري"
+    "optional": "اختياري",
+    "show": "إظهار",
+    "hide": "إخفاء"
   },
   "language": {
     "title": "اختر لغتك",
@@ -20,14 +22,22 @@
   "welcome": {
     "tagline": "منتجاتك ومخزونك ومبيعاتك وأرباحك، من هاتفك.",
     "signUp": "إنشاء متجري",
-    "signIn": "لدي حساب بالفعل"
+    "signIn": "لدي حساب بالفعل",
+    "eyebrow": "إدارة تجارية",
+    "headline": "متجرك تحت السيطرة.",
+    "f1": "المنتجات والكراتين والوحدات",
+    "f2": "سعر بيع مقترح",
+    "f3": "المبيعات والمخزون والأرباح"
   },
   "login": {
     "title": "تسجيل الدخول",
     "phone": "رقم الهاتف",
     "password": "كلمة المرور",
     "submit": "دخول",
-    "noAccount": "ليس لديك حساب؟ أنشئ متجرك"
+    "noAccount": "ليس لديك حساب؟ أنشئ متجرك",
+    "subtitle": "سعداء برؤيتك مجددًا.",
+    "phonePlaceholder": "077 12 34 56",
+    "passwordPlaceholder": "كلمة المرور الخاصة بك"
   },
   "register": {
     "title": "إنشاء متجري",
@@ -46,7 +56,16 @@
     "city": "المدينة",
     "description": "الوصف",
     "descriptionHint": "ماذا تبيع، ومنذ متى…",
-    "submit": "إرسال طلبي"
+    "submit": "إرسال طلبي",
+    "ownerSubtitle": "معلومات تسجيل الدخول الخاصة بك.",
+    "businessSubtitle": "عرّف فريق G-STOCK بمتجرك.",
+    "fullNamePlaceholder": "مثال: أحمد ديالو",
+    "phonePlaceholder": "077 12 34 56",
+    "passwordPlaceholder": "6 أحرف على الأقل",
+    "businessNamePlaceholder": "مثال: متجر الأمانة",
+    "businessTypeOtherPlaceholder": "مثال: محل أدوات",
+    "districtPlaceholder": "مثال: نزينغ أيونغ",
+    "cityPlaceholder": "مثال: ليبرفيل"
   },
   "businessTypes": {
     "EPICERIE": "بقالة",
@@ -72,7 +91,9 @@
     "answer": "ردك",
     "sendAnswer": "إرسال الرد",
     "refresh": "تحديث",
-    "submittedOn": "أُرسل في {{date}}"
+    "submittedOn": "أُرسل في {{date}}",
+    "answerPlaceholder": "اكتب ردك هنا",
+    "waiting": "قيد المراجعة"
   },
   "home": {
     "hello": "مرحبًا، {{name}}",
