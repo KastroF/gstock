@@ -14,6 +14,9 @@ import { errorText } from './errors';
 import { money, qty as fmtQty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
+import { VoiceAssist, missingOf, type Filled } from '../voice/VoiceAssist';
+import { say } from '../voice/speech';
+import type { SupplyVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'SupplyForm'>;
 type Line = { uid: number; productId: string; packagingId: string; qty: string; unitPrice: string };
@@ -26,7 +29,7 @@ const METHODS: AllocationMethod[] = ['BY_VALUE', 'BY_QUANTITY'];
  * le serveur refait le calcul à l'enregistrement.
  */
 export default function SupplyFormScreen({ navigation, route }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useSession();
   const [products, setProducts] = useState<Product[]>([]);
   const [loadError, setLoadError] = useState('');
@@ -72,6 +75,39 @@ export default function SupplyFormScreen({ navigation, route }: Props) {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Note vocale : produits, quantités, prix, frais et fournisseur pré-remplis.
+  const fromVoice = (f: SupplyVoice): Filled => {
+    const parts: string[] = [];
+    const added: Line[] = [];
+    f.items.forEach((it, i) => {
+      const p = it.productId ? byId.get(it.productId) : undefined;
+      if (!p) return;
+      const buyable = p.packagings.filter((x) => x.active && x.purchasable);
+      const pk =
+        buyable.find((x) => x._id === it.packagingId) ||
+        buyable.find((x) => x._id === p.lastPurchase?.packagingId) ||
+        [...buyable].sort((a, b) => b.qtyInBase - a.qtyInBase)[0] ||
+        p.packagings[0];
+      const price = it.unitPrice ?? (p.lastPurchase?.packagingId === pk._id ? p.lastPurchase.unitPrice : null);
+      added.push({ uid: Date.now() + i, productId: p._id, packagingId: pk._id, qty: String(it.qty || 1), unitPrice: price != null ? String(price) : '' });
+      parts.push(`${it.qty || 1} × ${pk.isBase ? p.baseUnit.label : pk.label} ${p.name}${it.unitPrice != null ? ` ${money(it.unitPrice)}` : ''}`);
+    });
+    if (added.length) setLines((l) => [...l, ...added]);
+    if (f.transport != null) {
+      setTransport(String(f.transport));
+      parts.push(t('voice.fees', { amount: money(f.transport) }));
+    }
+    if (f.otherFees != null) {
+      setOther(String(f.otherFees));
+      parts.push(t('voice.otherFees', { amount: money(f.otherFees) }));
+    }
+    if (f.supplier) {
+      setSupplier(f.supplier);
+      parts.push(t('voice.supplier', { name: f.supplier }));
+    }
+    return { summary: parts.join(', '), missing: missingOf(f.items) };
+  };
 
   const update = (uid: number, patch: Partial<Line>) => setLines((l) => l.map((x) => (x.uid === uid ? { ...x, ...patch } : x)));
 
@@ -121,6 +157,7 @@ export default function SupplyFormScreen({ navigation, route }: Props) {
         ],
         allocationMethod: method,
       }, user!.id);
+      say(t('voice.supplySaved'), i18n.language);
       if (r.queued) navigation.navigate('Home');
       else navigation.replace('Supplies', { notice: t('supply.saved') });
     } catch (e) {
@@ -148,6 +185,8 @@ export default function SupplyFormScreen({ navigation, route }: Props) {
           <Button variant="secondary" label={t('common.retry')} onPress={load} />
         </View>
       ) : null}
+
+      <VoiceAssist kind="supply" onResult={fromVoice} />
 
       <Reveal index={1}>
         <Field

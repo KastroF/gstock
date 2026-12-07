@@ -34,6 +34,16 @@ cd apps/web && npm run build                                   # web
 4. **Redirects/Rewrites** : `/*` → `/index.html` (réécriture), sinon `/espace` et `/admin` donnent une 404 au rechargement.
 5. Sur le service **API** : `CORS_ORIGINS=https://<adresse-du-site>.onrender.com` (aujourd'hui vide = toutes origines acceptées).
 
+## Assistant vocal (notes vocales)
+
+- Le téléphone transcrit la parole (reconnaissance vocale du téléphone, gratuite) ; l'API envoie le **texte** à Claude
+  (`claude-opus-5-5`, effort bas, sortie JSON stricte) qui renvoie les champs du formulaire. Aucun son ni texte n'est conservé.
+- Sur le service **API** de Render : `ANTHROPIC_API_KEY` (clé créée sur console.anthropic.com). Sans clé, le micro répond
+  « assistant indisponible » et tout le reste fonctionne.
+- `VOICE_DAILY_QUOTA` (60 par défaut) : notes vocales par commerce et par jour. `VOICE_MODEL` permet de changer de modèle
+  (ex. un modèle moins cher) sans toucher au code.
+- Suivi : collection `voiceusages` (nombre de notes et jetons par commerce et par jour).
+
 ## Android (Play Store)
 
 - Clé d'envoi : `apps/mobile/android/app/gstock-upload.keystore` (ignorée par git), alias `gstock-upload`.

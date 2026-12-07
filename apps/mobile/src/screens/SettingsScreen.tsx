@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { BackButton, Banner, Body, Button, Chip, Field, Reveal, Screen, Title } from '../components/ui';
 import { Pressable, Text } from 'react-native';
 import { colors, font } from '../theme/tokens';
-import { Card, Label } from '../components/form';
+import { Card, Label, Toggle } from '../components/form';
+import { readoutEnabled, setReadout, say } from '../voice/speech';
 import { patch } from '../api/client';
 import { useSession } from '../store/session';
 import { errorText } from './errors';
@@ -15,13 +16,22 @@ import type { RootParams } from '../navigation/RootNavigator';
 type Props = NativeStackScreenProps<RootParams, 'Settings'>;
 
 export default function SettingsScreen({ navigation }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { structure, language, chooseLanguage, reload, logout } = useSession();
   const mode = structure?.settings?.stockMode || 'REALTIME';
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const tables = structure?.settings?.tables || [];
   const [newTable, setNewTable] = useState('');
+  const [readout, setReadoutState] = useState(true);
+  useEffect(() => {
+    readoutEnabled().then(setReadoutState);
+  }, []);
+  const toggleReadout = async (v: boolean) => {
+    setReadoutState(v);
+    await setReadout(v);
+    if (v) say(t('settings.readout'), i18n.language);
+  };
 
   const saveTables = async (next: string[]) => {
     setError('');
@@ -113,6 +123,12 @@ export default function SettingsScreen({ navigation }: Props) {
             <Chip label="Français" selected={language === 'fr'} onPress={() => chooseLanguage('fr')} />
             <Chip label="العربية" selected={language === 'ar'} onPress={() => chooseLanguage('ar')} />
           </View>
+        </Card>
+      </Reveal>
+      <Reveal index={4}>
+        <Card>
+          <Label hint={t('settings.readoutHint')}>{t('settings.readout')}</Label>
+          <Toggle label={t('settings.readout')} value={readout} onChange={toggleReadout} />
         </Card>
       </Reveal>
     </Screen>

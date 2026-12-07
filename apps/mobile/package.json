@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@gstock/shared": "file:../../packages/shared",
+    "@mhpdev/react-native-speech": "^1.4.4",
     "@react-native-async-storage/async-storage": "^3.1.1",
     "@react-native/new-app-screen": "0.88.1",
     "@react-navigation/native": "^7.5.3",
@@ -22,7 +23,8 @@
     "react-i18next": "^18.0.3",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "^5.5.2",
-    "react-native-screens": "^4.31.0"
+    "react-native-screens": "^4.31.0",
+    "react-native-speech-recognition-kit": "^1.0.7"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",

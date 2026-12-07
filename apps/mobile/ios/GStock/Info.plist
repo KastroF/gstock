@@ -33,6 +33,10 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>G-STOCK utilise le micro pour vos notes vocales : vous parlez, l'app remplit le formulaire.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>G-STOCK transforme vos notes vocales en texte pour remplir les formulaires à votre place.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string></string>
 	<key>RCTNewArchEnabled</key>

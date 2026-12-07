@@ -11,6 +11,8 @@ import { errorText } from './errors';
 import { money, qty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
+import { VoiceAssist, missingOf, type Filled } from '../voice/VoiceAssist';
+import type { InventoryVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'Inventory'>;
 type Step = 'start' | 'count' | 'gaps' | 'done';
@@ -82,6 +84,25 @@ export default function InventoryScreen({ navigation }: Props) {
   const countedIds = useMemo(() => (inv ? inv.lines.map((l) => l.productId).filter((id) => countedOf(id) != null) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [inv, counts, products]);
+
+  // Note vocale : « Régab, il en reste deux casiers et cinq bouteilles » → cases remplies.
+  const fromVoice = (f: InventoryVoice): Filled => {
+    const next: Counts = {};
+    const parts: string[] = [];
+    const missing = missingOf(f.items);
+    for (const it of f.items) {
+      const p = it.productId ? products.get(it.productId) : undefined;
+      if (!p || it.qty == null || !inv?.lines.some((l) => l.productId === p._id)) {
+        if (p) missing.push(p.name);
+        continue;
+      }
+      const pk = packs(p).find((x) => x._id === it.packagingId) || packs(p).find((x) => x.isBase) || packs(p)[0];
+      next[p._id] = { ...next[p._id], [pk._id]: String(it.qty) };
+      parts.push(`${p.name} : ${t('voice.counted', { qty: `${it.qty} ${pk.isBase ? p.baseUnit.label : pk.label}` })}`);
+    }
+    setCounts((x) => ({ ...x, ...next }));
+    return { summary: parts.join(', '), missing };
+  };
 
   const saveCounts = async () => {
     if (!inv) return false;
@@ -218,6 +239,7 @@ export default function InventoryScreen({ navigation }: Props) {
             <Body>{t('inventory.countHint')}</Body>
             <Text style={[{ fontSize: 13, color: colors.violet }, font.bold]}>{t('inventory.progress', { n: countedIds.length, total: inv.lines.length })}</Text>
           </Reveal>
+          <VoiceAssist kind="inventory" onResult={fromVoice} />
           <Field label={t('inventory.search')} value={search} onChangeText={setSearch} placeholder={t('inventory.search')} />
           {lines.map((l) => {
             const p = products.get(l.productId);

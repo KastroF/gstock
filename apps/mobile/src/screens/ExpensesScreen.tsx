@@ -15,6 +15,9 @@ import { errorText, fieldErrors } from './errors';
 import { money, optionLabel, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
+import { VoiceAssist, type Filled } from '../voice/VoiceAssist';
+import { say, spokenAmount } from '../voice/speech';
+import type { ExpenseVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'Expenses'>;
 const METHODS = ['CASH', 'MOBILE_MONEY', 'CARD'];
@@ -68,6 +71,7 @@ export default function ExpensesScreen({ navigation }: Props) {
         { idempotencyKey: key.current, categoryCode: category, amount: toInt(amount), paymentMethod: method, ...(label.trim() ? { label: label.trim() } : {}) },
         user!.id,
       );
+      say(t('voice.expenseSaved', { amount: spokenAmount(toInt(amount) || 0, i18n.language) }), i18n.language);
       key.current = newKey();
       setAdding(false);
       setAmount('');
@@ -81,6 +85,16 @@ export default function ExpensesScreen({ navigation }: Props) {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Note vocale : « facture d'électricité, quinze mille » → formulaire ouvert et pré-rempli.
+  const fromVoice = (f: ExpenseVoice): Filled => {
+    setAdding(true);
+    setNotice(null);
+    if (f.categoryCode) setCategory(f.categoryCode);
+    if (f.amount) setAmount(String(f.amount));
+    if (f.label) setLabel(f.label);
+    return { summary: [f.categoryCode ? catLabel(f.categoryCode) : null, f.label, f.amount ? money(f.amount) : null].filter(Boolean).join(', ') };
   };
 
   const cancel = async (id: string) => {
@@ -112,6 +126,8 @@ export default function ExpensesScreen({ navigation }: Props) {
       </Reveal>
       {notice ? <Banner tone={notice.tone} text={notice.text} /> : null}
       {error ? <Banner text={error} /> : null}
+
+      <VoiceAssist kind="expense" onResult={fromVoice} />
 
       {adding ? (
         <Card>

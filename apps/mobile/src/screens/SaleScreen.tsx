@@ -17,6 +17,9 @@ import { ApiError } from '../api/client';
 import { money, qty as fmtQty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
+import { VoiceAssist, itemsSummary, type Filled } from '../voice/VoiceAssist';
+import { say, spokenAmount } from '../voice/speech';
+import type { SaleVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'Sale'>;
 type Line = { uid: number; productId: string; packagingId: string; qty: number; price: string };
@@ -29,7 +32,7 @@ const METHODS: PaymentMethod[] = ['CASH', 'MOBILE_MONEY', 'CARD', 'CREDIT'];
  * Fonctionne sans réseau : la vente est gardée et envoyée plus tard.
  */
 export default function SaleScreen({ navigation }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useSession();
   const [products, setProducts] = useState<Product[]>([]);
   const [fromCache, setFromCache] = useState(false);
@@ -92,6 +95,38 @@ export default function SaleScreen({ navigation }: Props) {
       return [...ls, { uid: Date.now(), productId: p._id, packagingId: pk._id, qty: 1, price: String(pk.salePrice) }];
     });
   };
+  // Note vocale : « deux Régab et un carton de lait » → articles ajoutés au panier.
+  const fromVoice = (f: SaleVoice): Filled => {
+    const missing: string[] = [];
+    const picked: { p: Product; pk: Product['packagings'][number]; qty: number }[] = [];
+    for (const it of f.items) {
+      const p = it.productId ? byId.get(it.productId) : undefined;
+      const pks = p ? sellable(p) : [];
+      if (!p || !pks.length) {
+        missing.push(p ? `${p.name} (${t('sale.notSellable')})` : `« ${it.heard} »`);
+        continue;
+      }
+      const pk = pks.find((x) => x._id === it.packagingId) || pks.find((x) => x.isBase) || pks[0];
+      picked.push({ p, pk, qty: it.qty || 1 });
+    }
+    if (picked.length) {
+      setError('');
+      setLines((ls) => {
+        let next = ls;
+        picked.forEach(({ p, pk, qty: q }, i) => {
+          const same = next.find((l) => l.productId === p._id && l.packagingId === pk._id);
+          next = same
+            ? next.map((l) => (l === same ? { ...l, qty: l.qty + q } : l))
+            : [...next, { uid: Date.now() + i, productId: p._id, packagingId: pk._id, qty: q, price: String(pk.salePrice) }];
+        });
+        return next;
+      });
+    }
+    return {
+      summary: itemsSummary(picked.map(({ p, pk, qty: q }) => ({ productName: p.name, packagingLabel: pk.isBase ? null : pk.label, qty: q }))),
+      missing,
+    };
+  };
   const update = (uid: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.uid === uid ? { ...l, ...patch } : l)));
   const remove = (uid: number) => setLines((ls) => ls.filter((l) => l.uid !== uid));
 
@@ -142,6 +177,13 @@ export default function SaleScreen({ navigation }: Props) {
       } else {
         setResult({ total: r.result.sale.total, change: r.result.sale.payment.change, queued: false, number: r.result.sale.number });
       }
+      const ch = r.queued ? change : r.result.sale.payment.change;
+      say(
+        [t('voice.saleSaved', { amount: spokenAmount(r.queued ? total : r.result.sale.total, i18n.language) }), ch ? t('voice.saleChange', { amount: spokenAmount(ch, i18n.language) }) : '']
+          .filter(Boolean)
+          .join(' '),
+        i18n.language,
+      );
       setMode('done');
     } catch (e) {
       const d = e instanceof ApiError ? (e.details as any) : null;
@@ -205,6 +247,7 @@ export default function SaleScreen({ navigation }: Props) {
 
       {mode === 'cart' ? (
         <>
+          <VoiceAssist kind="sale" onResult={fromVoice} />
           <Field label={t('sale.search')} value={search} onChangeText={setSearch} placeholder={t('sale.search')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {shown.slice(0, 40).map((p, i) => (

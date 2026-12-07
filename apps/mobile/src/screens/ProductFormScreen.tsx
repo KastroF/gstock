@@ -10,6 +10,8 @@ import { errorText, fieldErrors } from './errors';
 import { money, optionLabel, pct, qty as fmtQty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
+import { VoiceAssist, type Filled } from '../voice/VoiceAssist';
+import type { ProductVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'ProductForm'>;
 type PkDraft = { id: number; presentationCode: string | null; qty: string; purchasable: boolean; sellable: boolean };
@@ -136,6 +138,50 @@ export default function ProductFormScreen({ navigation }: Props) {
     setDrafts((d) => d.filter((x) => x.id !== id));
     if (purchaseKey === `p${id}`) setPurchaseKey('base');
     if (initKey === `p${id}`) setInitKey('base');
+  };
+
+  // Note vocale : tout le formulaire (les 4 étapes) est pré-rempli ; on vérifie étape par étape.
+  const fromVoice = (f: ProductVoice): Filled => {
+    const parts: string[] = [];
+    if (f.name) setName(f.name);
+    if (f.content) setContent(f.content);
+    if (f.natureCode) setNature(f.natureCode);
+    if (f.sellUnitCode) pickBaseUnit(f.sellUnitCode);
+    if (f.name) parts.push([f.name, f.content].filter(Boolean).join(' '));
+    if (f.sellUnitCode) parts.push(labelOf('UNIT', f.sellUnitCode));
+    let bulkKey: string | null = null;
+    if (f.boughtInBulk === true && f.unitsPerBulk) {
+      const id = Date.now();
+      bulkKey = `p${id}`;
+      setBulk(true);
+      setDrafts([{ id, presentationCode: f.bulkPresentationCode || 'CARTON', qty: String(f.unitsPerBulk), purchasable: true, sellable: f.bulkSalePrice != null }]);
+      setPurchaseKey(bulkKey);
+      setInitKey(bulkKey);
+      parts.push(t('form.packagingLabel', { type: labelOf('PRESENTATION', f.bulkPresentationCode || 'CARTON'), qty: f.unitsPerBulk }));
+    } else if (f.boughtInBulk === false) {
+      chooseBulk(false);
+    }
+    if (f.purchasePrice != null) {
+      // Prix d'achat du carton, sauf s'il est dit pour l'unité.
+      const forBulk = bulkKey && f.purchasePriceIsForBulk !== false;
+      setPurchaseKey(forBulk ? bulkKey! : 'base');
+      setUnitPrice(String(f.purchasePrice));
+      setQtyBought('1');
+      parts.push(t('voice.buyPrice', { amount: money(f.purchasePrice) }));
+    }
+    const prices: Record<string, string> = {};
+    if (f.unitSalePrice != null) prices.base = String(f.unitSalePrice);
+    if (f.bulkSalePrice != null && bulkKey) prices[bulkKey] = String(f.bulkSalePrice);
+    if (Object.keys(prices).length) {
+      setSalePrices(prices);
+      setPriceConfirmed(false);
+    }
+    if (f.unitSalePrice != null) parts.push(t('voice.sellPrice', { amount: money(f.unitSalePrice) }));
+    if (f.initialQty != null) {
+      setInitQty(String(f.initialQty));
+      setInitKey(bulkKey && f.initialQtyIsBulk ? bulkKey : 'base');
+    }
+    return { summary: parts.join(', ') };
   };
 
   // ── Calcul en direct ──
@@ -278,6 +324,7 @@ export default function ProductFormScreen({ navigation }: Props) {
 
         {options && step === 1 ? (
           <>
+            <VoiceAssist kind="product" onResult={fromVoice} />
             <Reveal index={1}>
               <Field label={t('form.name')} value={name} onChangeText={setName} placeholder={t('form.namePlaceholder')} error={errors.name} autoCapitalize="sentences" />
             </Reveal>

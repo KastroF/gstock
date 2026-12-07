@@ -17,6 +17,9 @@ import { errorText } from './errors';
 import { money, qty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
+import { VoiceAssist, itemsSummary, type Filled } from '../voice/VoiceAssist';
+import { say, spokenAmount } from '../voice/speech';
+import type { SaleVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'Tab'>;
 const METHODS = ['CASH', 'MOBILE_MONEY', 'CARD', 'CREDIT'];
@@ -26,9 +29,11 @@ const METHODS = ['CASH', 'MOBILE_MONEY', 'CARD', 'CREDIT'];
  * sortent du stock tout de suite), on retire une erreur, puis on encaisse.
  */
 export default function TabScreen({ navigation, route }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useSession();
   const { tabs } = useOpenTabs();
+  // Consommations dictées, en attente de confirmation (elles sortent du stock à l'ajout).
+  const [proposal, setProposal] = useState<{ p: Product; packagingId: string; qty: number; label: string }[]>([]);
   const tab = tabs.find((x) => x.clientId === route.params.clientId);
   const [products, setProducts] = useState<Product[]>([]);
   const [offline, setOffline] = useState(false);
@@ -96,6 +101,28 @@ export default function TabScreen({ navigation, route }: Props) {
   };
 
   const add = (p: Product, packagingId: string) => tab && run(() => addToTab(user!.id, tab, p, packagingId));
+  const fromVoice = (f: SaleVoice): Filled => {
+    const missing: string[] = [];
+    const next: typeof proposal = [];
+    for (const it of f.items) {
+      const p = it.productId ? products.find((x) => x._id === it.productId) : undefined;
+      const pks = p ? p.packagings.filter((pk) => pk.active && pk.sellable && pk.salePrice != null).sort((a, b) => a.qtyInBase - b.qtyInBase) : [];
+      if (!p || !pks.length) {
+        missing.push(`« ${it.heard} »`);
+        continue;
+      }
+      const pk = pks.find((x) => x._id === it.packagingId) || pks[0];
+      next.push({ p, packagingId: pk._id, qty: it.qty || 1, label: pk.isBase ? p.baseUnit.label : pk.label });
+    }
+    setProposal(next);
+    return { summary: itemsSummary(next.map((x) => ({ productName: x.p.name, packagingLabel: x.p.packagings.find((k) => k._id === x.packagingId)?.isBase ? null : x.label, qty: x.qty }))), missing };
+  };
+  const serveProposal = () =>
+    tab &&
+    run(async () => {
+      for (const x of proposal) await addToTab(user!.id, tab, x.p, x.packagingId, x.qty);
+      setProposal([]);
+    });
   const removeOne = (l: TabLine) => tab && run(() => removeFromTab(user!.id, tab, l));
 
   const change = method === 'CASH' && toInt(received) != null ? toInt(received)! - total : null;
@@ -113,6 +140,12 @@ export default function TabScreen({ navigation, route }: Props) {
           : { method, ...(method === 'CASH' && toInt(received) != null ? { received: toInt(received)! } : {}) };
       const r = await payTab(user!.id, tab, payment);
       setDone({ label: tab.tableLabel, total, change: change ?? undefined, queued: r.queued });
+      say(
+        [t('voice.tabPaid', { label: tab.tableLabel, amount: spokenAmount(total, i18n.language) }), change ? t('voice.saleChange', { amount: spokenAmount(change, i18n.language) }) : '']
+          .filter(Boolean)
+          .join(' '),
+        i18n.language,
+      );
       setMode('done');
     });
 
@@ -209,6 +242,19 @@ export default function TabScreen({ navigation, route }: Props) {
       {mode === 'serve' ? (
         <>
           <Text style={[{ fontSize: 16, color: colors.ink }, font.heavy]}>{t('tables.addTitle')}</Text>
+          <VoiceAssist kind="sale" onResult={fromVoice} />
+          {proposal.length ? (
+            <Card>
+              <Text style={[{ fontSize: 14, color: colors.muted }, font.bold]}>{t('voice.proposal')}</Text>
+              {proposal.map((x, i) => (
+                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                  <Text style={[{ flex: 1, fontSize: 15, color: colors.ink }, font.bold]}>{`${x.qty} × ${x.p.name} · ${x.label}`}</Text>
+                  <RoundBtn label="×" a11y={t('tables.removeOne', { name: x.p.name })} onPress={() => setProposal((ps) => ps.filter((_, j) => j !== i))} disabled={busy} />
+                </View>
+              ))}
+              <Button variant="lime" label={t('voice.addToTab')} onPress={serveProposal} loading={busy} />
+            </Card>
+          ) : null}
           <Field label={t('sale.search')} value={search} onChangeText={setSearch} placeholder={t('sale.search')} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {shown.map((p) => {
