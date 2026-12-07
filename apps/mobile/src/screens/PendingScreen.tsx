@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { RefreshControl, ScrollView, StatusBar, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, RefreshControl, ScrollView, StatusBar, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Banner, Button, Field, Logo, Pulse, Reveal } from '../components/ui';
@@ -21,6 +21,19 @@ export default function PendingScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const status = structure?.status || 'PENDING';
+
+  // Vérification automatique : dès que l'équipe valide, l'espace commercial
+  // s'ouvre sans geste (toutes les 15 s, et au retour dans l'app).
+  useEffect(() => {
+    if (status === 'REJECTED') return;
+    const check = () => reload().catch(() => {});
+    const timer = setInterval(check, 15000);
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && check());
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [status, reload]);
 
   async function refresh() {
     setRefreshing(true);
