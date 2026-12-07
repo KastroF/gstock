@@ -19,6 +19,7 @@ merchant.use("/settings", require("../modules/settings/settings.routes"));
 merchant.use("/expenses", require("../modules/expenses/expenses.routes"));
 merchant.use("/reports", require("../modules/reports/reports.routes"));
 merchant.use("/tabs", require("../modules/tabs/tabs.routes"));
+merchant.use("/voice", require("../modules/voice/voice.routes"));
 router.use("/v1", merchant);
 
 module.exports = router;

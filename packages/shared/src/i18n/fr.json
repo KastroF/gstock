@@ -127,6 +127,9 @@
     "NOT_FOUND": "Élément introuvable.",
     "INVALID_TRANSITION": "Cette action n'est plus possible pour cette demande.",
     "TOO_MANY_REQUESTS": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "VOICE_UNAVAILABLE": "L'assistant vocal ne répond pas pour le moment. Remplissez le formulaire à la main ou réessayez.",
+    "VOICE_QUOTA": "Vous avez utilisé toutes vos notes vocales d'aujourd'hui. Elles reviennent demain.",
+    "VOICE_NOT_UNDERSTOOD": "Je n'ai pas compris. Réessayez en parlant plus lentement.",
     "INTERNAL": "Une erreur est survenue. Réessayez.",
     "NETWORK": "Pas de connexion internet.",
     "required": "Champ obligatoire",
@@ -566,7 +569,9 @@
     "tablePlaceholder": "Ex. : Table 1, Salon VIP",
     "tablesQuick": "+ 6 tables d'un coup",
     "tableRemove": "Retirer {{label}}",
-    "tableWord": "Table"
+    "tableWord": "Table",
+    "readout": "Lire à voix haute",
+    "readoutHint": "Le téléphone lit ce qu'il a compris de vos notes vocales et les montants enregistrés."
   },
   "expenses": {
     "title": "Dépenses",
@@ -662,5 +667,44 @@
     "never": "Synchronisation…",
     "now": "Synchronisé",
     "ago": "Synchronisé il y a {{min}} min"
+  },
+  "voice": {
+    "title": "Parler au lieu d'écrire",
+    "tap": "Touchez le micro et dites, par exemple :",
+    "examples": {
+      "sale": "« Deux Régab et un carton de lait »",
+      "supply": "« Deux cartons de lait à 24 000 chez Cecado, transport 3 000 »",
+      "expense": "« Facture d'électricité, 15 000 »",
+      "inventory": "« Régab, il en reste deux casiers »",
+      "product": "« Lait Nido 400 grammes, je l'achète en carton de 24 à 26 000, je vends la boîte 1 350 »"
+    },
+    "listening": "Je vous écoute…",
+    "speakNow": "Parlez maintenant. Touchez le carré pour arrêter.",
+    "stop": "Arrêter l'écoute",
+    "thinking": "Je remplis le formulaire…",
+    "understood": "J'ai compris :",
+    "check": "Vérifiez, corrigez si besoin, puis validez.",
+    "nothingFilled": "Je n'ai rien trouvé à remplir.",
+    "notFound": "Pas trouvé dans vos produits : {{what}}",
+    "retry": "Touchez le micro pour réessayer, ou remplissez à la main.",
+    "nothing": "Je n'ai rien entendu.",
+    "denied": "Le micro n'est pas autorisé. Autorisez-le dans les réglages du téléphone.",
+    "unavailable": "La reconnaissance vocale n'est pas disponible sur ce téléphone.",
+    "savedOffline": "Pas de réseau : votre note est gardée. Elle sera lue dès le retour du réseau.",
+    "pending": "Note vocale gardée : « {{text}} »",
+    "usePending": "Remplir avec cette note",
+    "fees": "transport {{amount}}",
+    "otherFees": "autres frais {{amount}}",
+    "supplier": "chez {{name}}",
+    "counted": "{{qty}} comptés",
+    "sellPrice": "vendu {{amount}}",
+    "buyPrice": "acheté {{amount}}",
+    "saleSaved": "Vente enregistrée, {{amount}}.",
+    "saleChange": "Rendez {{amount}}.",
+    "supplySaved": "Achat enregistré.",
+    "expenseSaved": "Dépense enregistrée, {{amount}}.",
+    "tabPaid": "{{label}} payée, {{amount}}.",
+    "addToTab": "Ajouter à la table",
+    "proposal": "À servir :"
   }
 }

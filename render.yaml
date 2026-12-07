@@ -27,6 +27,11 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
+      # Assistant vocal (notes vocales → formulaires). Sans clé, la fonction est simplement indisponible.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: VOICE_DAILY_QUOTA
+        value: "60"
 
   # Site web : page d'accueil, espace commerçant et back-office admin.
   # Après création, ajouter son adresse à CORS_ORIGINS du service gstock-api.

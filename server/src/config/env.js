@@ -18,6 +18,10 @@ module.exports = {
   jwtRefreshSecret: required("JWT_REFRESH_SECRET") || "dev-refresh-secret",
   accessTtl: process.env.JWT_ACCESS_TTL || "15m",
   refreshTtl: process.env.JWT_REFRESH_TTL || "30d",
+  // Assistant vocal : clé Anthropic (absente = fonction indisponible), modèle et quota journalier.
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY || "",
+  voiceModel: process.env.VOICE_MODEL || "claude-opus-5-5",
+  voiceDailyQuota: Number(process.env.VOICE_DAILY_QUOTA) || 60,
   corsOrigins: (process.env.CORS_ORIGINS || "")
     .split(",")
     .map((s) => s.trim())
