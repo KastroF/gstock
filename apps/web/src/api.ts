@@ -15,7 +15,17 @@ export const isAdmin = (s: Session | null) => !!s && ["ADMIN", "SUPER_ADMIN"].in
 export const homeOf = (s: Session | null) => (isAdmin(s) ? "/admin" : "/espace");
 
 export const session = {
-  get: (): Session | null => JSON.parse(localStorage.getItem(KEY) || "null"),
+  /** Session enregistrée ; une session illisible ou d'un ancien format est effacée (sinon page blanche). */
+  get: (): Session | null => {
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (s && typeof s.accessToken === "string" && typeof s.refreshToken === "string" && typeof s.user?.role === "string") return s;
+    } catch {
+      /* contenu illisible */
+    }
+    localStorage.removeItem(KEY);
+    return null;
+  },
   set: (s: Session) => localStorage.setItem(KEY, JSON.stringify(s)),
   clear: () => localStorage.removeItem(KEY),
 };
