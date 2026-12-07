@@ -83,7 +83,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
     }
     signingConfigs {
         debug {
@@ -92,15 +92,24 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        // Clé d'envoi Play Store : fichier et mots de passe hors du dépôt
+        // (~/.gradle/gradle.properties, propriétés GSTOCK_UPLOAD_*).
+        if (project.hasProperty('GSTOCK_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(GSTOCK_UPLOAD_STORE_FILE)
+                storePassword GSTOCK_UPLOAD_STORE_PASSWORD
+                keyAlias GSTOCK_UPLOAD_KEY_ALIAS
+                keyPassword GSTOCK_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            // Sans la clé d'envoi (autre machine), la release est signée en debug : installable, pas publiable.
+            signingConfig project.hasProperty('GSTOCK_UPLOAD_STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }

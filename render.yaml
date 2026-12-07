@@ -27,3 +27,30 @@ services:
         generateValue: true
       - key: CORS_ORIGINS
         sync: false
+
+  # Site web : page d'accueil, espace commerçant et back-office admin.
+  # Après création, ajouter son adresse à CORS_ORIGINS du service gstock-api.
+  - type: web
+    name: gstock-web
+    runtime: static
+    branch: main
+    rootDir: .
+    buildCommand: npm ci --workspace apps/web --include-workspace-root && npm run build --workspace apps/web
+    staticPublishPath: apps/web/dist
+    # Application à une page : toutes les adresses (/espace, /admin…) servent index.html.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        value: https://gstock-2lvk.onrender.com/api/v1
