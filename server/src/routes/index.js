@@ -5,4 +5,12 @@ router.use("/v1/auth", require("../modules/auth/auth.routes"));
 router.use("/v1/registration", require("../modules/registration/registration.routes"));
 router.use("/v1/admin", require("../modules/admin/admin.routes"));
 
+// Espace commerçant : toutes les routes sont cloisonnées par req.structureId.
+const { authenticate, requireActiveMerchant } = require("../middlewares/auth.middleware");
+const merchant = require("express").Router();
+merchant.use(authenticate, requireActiveMerchant);
+merchant.use("/", require("../modules/catalog/catalog.routes"));
+merchant.use("/products", require("../modules/products/products.routes"));
+router.use("/v1", merchant);
+
 module.exports = router;

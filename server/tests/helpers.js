@@ -54,3 +54,12 @@ async function createAdmin() {
 }
 
 module.exports = { startDb, stopDb, clearDb, api, validRegistration, createAdmin };
+
+/** Commerçant inscrit ET validé : renvoie son jeton. */
+async function activeMerchant(adminToken, over = {}) {
+  const reg = (await api().post("/api/v1/auth/register").send(validRegistration(over))).body;
+  await api().post(`/api/v1/admin/structures/${reg.structure.id}/approve`).set("Authorization", `Bearer ${adminToken}`);
+  return reg.accessToken;
+}
+
+module.exports.activeMerchant = activeMerchant;
