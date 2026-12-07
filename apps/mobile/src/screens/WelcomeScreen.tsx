@@ -18,7 +18,7 @@ export default function WelcomeScreen({ navigation }: Props) {
       footer={
         <>
           <Button variant="lime" label={t('welcome.signUp')} onPress={() => navigation.navigate('Register')} />
-          <Button variant="ghost" label={t('welcome.signIn')} onPress={() => navigation.navigate('Login')} style={{ minHeight: 48 }} />
+          <Button variant="ghostOnDark" label={t('welcome.signIn')} onPress={() => navigation.navigate('Login')} style={{ minHeight: 48 }} />
         </>
       }>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

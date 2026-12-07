@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   ActivityIndicator,
+  StatusBar,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -43,6 +44,7 @@ export function Screen({
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={{ flex: 1, backgroundColor: bg, direction: isRTL(i18n.language) ? 'rtl' : 'ltr' }}>
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       {scroll ? (
         <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
           {body}
@@ -68,7 +70,7 @@ export function Body({ children, dark, style }: { children: React.ReactNode; dar
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'lime' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'lime' | 'ghost' | 'ghostOnDark';
   loading?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -93,6 +95,7 @@ const buttonVariants = {
   secondary: { box: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: '#D9D2EE' }, text: { color: colors.violet } },
   lime: { box: { backgroundColor: colors.lime }, text: { color: colors.ink } },
   ghost: { box: { backgroundColor: 'transparent' }, text: { color: colors.violet } },
+  ghostOnDark: { box: { backgroundColor: 'transparent' }, text: { color: '#E4DEF7' } },
 };
 
 type FieldProps = TextInputProps & { label: string; hint?: string; error?: string };
