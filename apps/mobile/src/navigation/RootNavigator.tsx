@@ -9,11 +9,19 @@ import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import PendingScreen from '../screens/PendingScreen';
 import HomeScreen from '../screens/HomeScreen';
+import ProductFormScreen from '../screens/ProductFormScreen';
+import ProductDetailScreen from '../screens/ProductDetailScreen';
 
 export type AuthStackParams = { Welcome: undefined; Login: undefined; Register: undefined };
 
 // Une seule pile typée : les écrans d'authentification y reçoivent leur `navigation`.
-type RootParams = AuthStackParams & { Language: undefined; Pending: undefined; Home: undefined };
+export type RootParams = AuthStackParams & {
+  Language: undefined;
+  Pending: undefined;
+  Home: undefined;
+  ProductForm: undefined;
+  ProductDetail: { id: string; created?: boolean };
+};
 const Stack = createNativeStackNavigator<RootParams>();
 
 /**
@@ -43,7 +51,11 @@ export default function RootNavigator() {
       ) : user.status !== 'ACTIVE' ? (
         <Stack.Screen name="Pending" component={PendingScreen} />
       ) : (
-        <Stack.Screen name="Home" component={HomeScreen} />
+        <>
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="ProductForm" component={ProductFormScreen} />
+          <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
+        </>
       )}
     </Stack.Navigator>
   );

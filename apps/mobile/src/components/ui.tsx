@@ -97,11 +97,13 @@ export function Screen({
   dark,
   scroll = true,
   footer,
+  refreshControl,
 }: {
   children: React.ReactNode;
   dark?: boolean;
   scroll?: boolean;
   footer?: React.ReactNode;
+  refreshControl?: React.ReactElement<any>;
 }) {
   const insets = useSafeAreaInsets();
   const { i18n } = useTranslation();
@@ -113,7 +115,11 @@ export function Screen({
       style={{ flex: 1, backgroundColor: bg, direction: isRTL(i18n.language) ? 'rtl' : 'ltr' }}>
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
       {scroll ? (
-        <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          refreshControl={refreshControl}>
           {body}
         </ScrollView>
       ) : (
