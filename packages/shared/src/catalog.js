@@ -23,6 +23,11 @@ function toCode(label) {
     .slice(0, 40);
 }
 
-const CHARGE_TYPES = Object.freeze(["TRANSPORT", "LIVRAISON", "DEPLACEMENT", "AUTRE"]);
+/**
+ * Frais d'achat : deux catégories seulement (transport, livraison et
+ * déplacement se recoupent trop pour un commerçant). Ils sont portés par
+ * l'approvisionnement et répartis entre ses lignes.
+ */
+const CHARGE_TYPES = Object.freeze(["TRANSPORT", "AUTRE"]);
 
 module.exports = { CATALOG_KINDS, DEFAULT_CATALOG, toCode, CHARGE_TYPES };

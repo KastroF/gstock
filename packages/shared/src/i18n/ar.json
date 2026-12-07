@@ -163,7 +163,7 @@
       "CL": "سل"
     },
     "CHARGE": {
-      "TRANSPORT": "النقل",
+      "TRANSPORT": "النقل والتوصيل",
       "LIVRAISON": "التوصيل",
       "DEPLACEMENT": "التنقل",
       "AUTRE": "مصاريف أخرى"
@@ -261,7 +261,9 @@
     "summary": "ملخص",
     "save": "حفظ المنتج",
     "saved": "تم حفظ المنتج",
-    "chooseOne": "اختر خيارًا"
+    "chooseOne": "اختر خيارًا",
+    "purchaseFees": "مصاريف الشراء (النقل، التوصيل…)",
+    "purchaseFeesHint": "ما كلّفك الشراء زيادة على ثمن البضاعة."
   },
   "detail": {
     "stock": "في المخزون",

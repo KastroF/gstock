@@ -12,6 +12,7 @@ const priceHistorySchema = new mongoose.Schema(
     unitCostBase: Number,
     suggestedPrice: Number,
     source: { type: String, enum: ["PRODUCT_CREATE", "MANUAL", "SUPPLY"], required: true },
+    refId: mongoose.Schema.Types.ObjectId,
     by: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: { createdAt: "at", updatedAt: false } }

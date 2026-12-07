@@ -11,7 +11,7 @@ const milk = (over = {}) => ({
   presentationCode: "BOITE",
   baseUnit: { code: "BOITE", label: "Boîte" },
   packagings: [{ key: "carton", label: "Carton de 24", presentationCode: "CARTON", qtyInBase: 24 }],
-  purchase: { packagingKey: "carton", unitPrice: 24000, qty: 1, charges: [{ type: "TRANSPORT", amount: 2000 }, { type: "LIVRAISON", amount: 1000 }] },
+  purchase: { packagingKey: "carton", unitPrice: 24000, qty: 1, charges: [{ type: "TRANSPORT", amount: 2000 }, { type: "AUTRE", amount: 1000 }] },
   pricing: { method: "MARKUP_ON_COST", value: 20 },
   prices: [{ packagingKey: "base", salePrice: 1350 }],
   lowStockThreshold: 6,

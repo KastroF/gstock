@@ -131,6 +131,73 @@ function weightedAverageCost({ stockQty, stockCost, inQty, inCost }) {
   return round4((stockQty * stockCost + inQty * inCost) / (stockQty + inQty));
 }
 
+const ALLOCATION_METHODS = Object.freeze({ BY_VALUE: "BY_VALUE", BY_QUANTITY: "BY_QUANTITY", MANUAL: "MANUAL" });
+
+/**
+ * Répartit `total` FCFA entre des lignes, proportionnellement à `weights`,
+ * en entiers, par la méthode du plus fort reste : la somme répartie vaut
+ * EXACTEMENT le total (aucun franc perdu ni compté deux fois).
+ * Poids tous nuls → répartition égale.
+ */
+function allocate(total, weights) {
+  if (!isInt(total) || total < 0) throw new PricingError("INVALID_AMOUNT", "charges");
+  const n = weights.length;
+  if (!n) return [];
+  const sum = weights.reduce((a, w) => a + w, 0);
+  const w = sum > 0 ? weights : weights.map(() => 1);
+  const ws = sum > 0 ? sum : n;
+  const exact = w.map((x) => (total * x) / ws);
+  const out = exact.map(Math.floor);
+  let rest = total - out.reduce((a, x) => a + x, 0);
+  exact
+    .map((x, i) => ({ i, frac: x - Math.floor(x) }))
+    .sort((a, b) => b.frac - a.frac || a.i - b.i)
+    .forEach(({ i }) => {
+      if (rest > 0) {
+        out[i] += 1;
+        rest -= 1;
+      }
+    });
+  return out;
+}
+
+/**
+ * Calcul complet d'un approvisionnement : total des lignes, part des frais
+ * de chaque ligne, coût de revient par unité de base.
+ * @param {{qty:number, qtyInBase:number, unitPrice:number, manualCharges?:number}[]} lines
+ * @param {number[]} charges
+ * @param {string} method ALLOCATION_METHODS
+ */
+function computeSupply(lines, charges = [], method = ALLOCATION_METHODS.BY_VALUE) {
+  for (const l of lines) {
+    if (!isInt(l.qty) || l.qty <= 0) throw new PricingError("INVALID_QTY", "qty");
+    if (!isInt(l.qtyInBase) || l.qtyInBase <= 0) throw new PricingError("INVALID_QTY", "qtyInBase");
+    if (!isInt(l.unitPrice) || l.unitPrice < 0) throw new PricingError("INVALID_AMOUNT", "unitPrice");
+  }
+  for (const c of charges) if (!isInt(c) || c < 0) throw new PricingError("INVALID_AMOUNT", "charges");
+  const chargesTotal = charges.reduce((a, c) => a + c, 0);
+  const base = lines.map((l) => ({ lineTotal: l.qty * l.unitPrice, qtyBase: l.qty * l.qtyInBase }));
+  let alloc;
+  if (method === ALLOCATION_METHODS.MANUAL) {
+    alloc = lines.map((l) => l.manualCharges ?? 0);
+    if (alloc.some((a) => !isInt(a) || a < 0)) throw new PricingError("INVALID_AMOUNT", "manualCharges");
+    if (alloc.reduce((a, x) => a + x, 0) !== chargesTotal) throw new PricingError("ALLOCATION_MISMATCH", "manualCharges");
+  } else if (method === ALLOCATION_METHODS.BY_QUANTITY) {
+    alloc = allocate(chargesTotal, base.map((b) => b.qtyBase));
+  } else if (method === ALLOCATION_METHODS.BY_VALUE) {
+    alloc = allocate(chargesTotal, base.map((b) => b.lineTotal));
+  } else {
+    throw new PricingError("INVALID_METHOD", "allocationMethod");
+  }
+  const out = base.map((b, i) => ({
+    ...b,
+    allocatedCharges: alloc[i],
+    unitCostBase: round4((b.lineTotal + alloc[i]) / b.qtyBase),
+  }));
+  const goods = base.reduce((a, b) => a + b.lineTotal, 0);
+  return { lines: out, totals: { goods, charges: chargesTotal, grand: goods + chargesTotal } };
+}
+
 /** Montant FCFA lisible : « 1 350 F ». Espaces fines insécables entre milliers. */
 function formatXaf(n, { symbol = "F" } = {}) {
   const v = Math.round(Number(n) || 0);
@@ -150,4 +217,7 @@ module.exports = {
   applyRounding,
   weightedAverageCost,
   formatXaf,
+  ALLOCATION_METHODS,
+  allocate,
+  computeSupply,
 };

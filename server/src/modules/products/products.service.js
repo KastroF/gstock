@@ -40,6 +40,9 @@ function toDTO(p) {
       out.suggested = suggestPrice({ unitCostBase: cost, qtyInBase: pk.qtyInBase, method: o.pricing.method, value: o.pricing.value }).price;
     }
     if (hasCost && pk.salePrice != null) out.priceInfo = describePrice(cost * pk.qtyInBase, pk.salePrice);
+    // R-25 : le coût a monté et le prix choisi ne donne plus la marge visée → « prix à revoir ».
+    // Rien n'est modifié automatiquement : le commerçant décide.
+    out.priceToReview = out.suggested != null && pk.salePrice != null && pk.salePrice < out.suggested;
     return out;
   });
   o.stock.lowStock = o.stock.initialized && o.stock.qtyBase <= o.stock.lowStockThreshold;
@@ -289,10 +292,10 @@ async function initStock(structureId, userId, id, { packagingId, qty }) {
     const updated = await Product.findOneAndUpdate(
       { _id: p._id, structureId, "stock.initialized": false },
       {
-        $set: { "stock.initialized": true, "stock.qtyBase": qtyBase, "stock.avgCostBase": cost, ...(qty > 0 ? { "packagings.$[pk].locked": true, "packagings.$[b].locked": true } : {}) },
+        $set: { "stock.initialized": true, "stock.qtyBase": qtyBase, "stock.avgCostBase": cost, ...(qty > 0 ? { "packagings.$[lk].locked": true } : {}) },
         $inc: { version: 1 },
       },
-      { new: true, session, ...(qty > 0 ? { arrayFilters: [{ "pk._id": pk._id }, { "b.isBase": true }] } : {}) }
+      { new: true, session, ...(qty > 0 ? { arrayFilters: [{ $or: [{ "lk._id": pk._id }, { "lk.isBase": true }] }] } : {}) }
     );
     if (!updated) throw new AppError(409, ERROR_CODES.STOCK_ALREADY_INITIALIZED);
     await StockMovement.create([{ structureId, productId: p._id, type: "INITIAL", qtyBase, packagingId: pk._id, packagingQty: qty, unitCostBase: cost, balanceAfter: qtyBase, by: userId }], { session });

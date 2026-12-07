@@ -49,3 +49,32 @@ describe("Moteur de prix", () => {
     assert.equal(weightedAverageCost({ stockQty: 0, stockCost: 1000, inQty: 5, inCost: 1200 }), 1200);
   });
 });
+
+const { allocate, computeSupply } = require("@gstock/shared");
+
+describe("Répartition des frais", () => {
+  it("la somme répartie vaut exactement le total (plus fort reste)", () => {
+    assert.deepEqual(allocate(1000, [1, 1, 1]), [334, 333, 333]);
+    assert.deepEqual(allocate(1, [5, 5]), [1, 0]);
+    for (const total of [0, 1, 7, 999, 3001, 123457]) {
+      const a = allocate(total, [48000, 12000, 777, 3]);
+      assert.equal(a.reduce((x, y) => x + y, 0), total);
+    }
+  });
+
+  it("par valeur ou par quantité ; marchandises gratuites → parts égales", () => {
+    const lines = [
+      { qty: 2, qtyInBase: 24, unitPrice: 24000 },
+      { qty: 1, qtyInBase: 12, unitPrice: 6000 },
+    ];
+    assert.deepEqual(computeSupply(lines, [3000], "BY_VALUE").lines.map((l) => l.allocatedCharges), [2667, 333]);
+    assert.deepEqual(computeSupply(lines, [3000], "BY_QUANTITY").lines.map((l) => l.allocatedCharges), [2400, 600]);
+    assert.deepEqual(allocate(100, [0, 0]), [50, 50]);
+  });
+
+  it("répartition manuelle : doit égaler le total des frais", () => {
+    const lines = [{ qty: 1, qtyInBase: 24, unitPrice: 24000, manualCharges: 1000 }];
+    assert.throws(() => computeSupply(lines, [3000], "MANUAL"), /ALLOCATION_MISMATCH/);
+    assert.equal(computeSupply([{ ...lines[0], manualCharges: 3000 }], [3000], "MANUAL").lines[0].unitCostBase, 1125);
+  });
+});

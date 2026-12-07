@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { CHARGE_TYPES, computeCost, describePrice, suggestPrice, type MarginMethod } from '@gstock/shared';
+import { computeCost, describePrice, suggestPrice, type MarginMethod } from '@gstock/shared';
 import { BackButton, Banner, Body, Button, Chip, Eyebrow, Field, Reveal, Screen, Steps, Title } from '../components/ui';
 import { Card, Label, NumberField, OptionPicker, Row, Toggle } from '../components/form';
 import { productsApi, type CatalogOptions, type Category } from '../api/products';
@@ -45,7 +45,7 @@ export default function ProductFormScreen({ navigation }: Props) {
   const [purchaseKey, setPurchaseKey] = useState('base');
   const [unitPrice, setUnitPrice] = useState('');
   const [qtyBought, setQtyBought] = useState('1');
-  const [charges, setCharges] = useState<Record<string, string>>({});
+  const [fees, setFees] = useState('');
   const [method, setMethod] = useState<MarginMethod>('MARKUP_ON_COST');
   const [marginValue, setMarginValue] = useState('');
   const [salePrices, setSalePrices] = useState<Record<string, string>>({});
@@ -135,10 +135,10 @@ export default function ProductFormScreen({ navigation }: Props) {
       unitPrice: price,
       qty: Math.max(1, toInt(qtyBought) || 1),
       qtyInBase: pkOf(purchaseKey).qtyInBase,
-      charges: CHARGE_TYPES.map((c) => toInt(charges[c] || '') || 0),
+      charges: [toInt(fees) || 0],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [unitPrice, qtyBought, charges, purchaseKey, pks]);
+  }, [unitPrice, qtyBought, fees, purchaseKey, pks]);
   const suggestionFor = (p: Pk) =>
     cost && marginOk ? suggestPrice({ unitCostBase: cost.unitCostBase, qtyInBase: p.qtyInBase, method, value: value! }).price : null;
 
@@ -198,7 +198,7 @@ export default function ProductFormScreen({ navigation }: Props) {
               packagingKey: purchaseKey,
               unitPrice: toInt(unitPrice),
               qty: Math.max(1, toInt(qtyBought) || 1),
-              charges: CHARGE_TYPES.filter((c) => (toInt(charges[c] || '') || 0) > 0).map((c) => ({ type: c, amount: toInt(charges[c]) })),
+              charges: (toInt(fees) || 0) > 0 ? [{ type: 'TRANSPORT', amount: toInt(fees) }] : [],
             },
           }
         : {}),
@@ -358,15 +358,8 @@ export default function ProductFormScreen({ navigation }: Props) {
               </View>
             </Reveal>
 
-            <Reveal index={2} style={{ gap: space.md }}>
-              <Label hint={t('form.chargesHint')}>{t('form.charges')}</Label>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-                {CHARGE_TYPES.map((c) => (
-                  <View key={c} style={{ width: '47%', flexGrow: 1 }}>
-                    <NumberField label={t(`catalog.CHARGE.${c}`)} value={charges[c] || ''} onChange={(v) => setCharges((x) => ({ ...x, [c]: v }))} placeholder="0" />
-                  </View>
-                ))}
-              </View>
+            <Reveal index={2}>
+              <NumberField label={t('form.purchaseFees')} hint={t('form.purchaseFeesHint')} value={fees} onChange={setFees} placeholder="0" />
             </Reveal>
 
             <Reveal index={3}>

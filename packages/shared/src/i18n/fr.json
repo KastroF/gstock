@@ -163,7 +163,7 @@
       "CL": "cl"
     },
     "CHARGE": {
-      "TRANSPORT": "Transport",
+      "TRANSPORT": "Transport et livraison",
       "LIVRAISON": "Livraison",
       "DEPLACEMENT": "Déplacement",
       "AUTRE": "Autres frais"
@@ -261,7 +261,9 @@
     "summary": "Récapitulatif",
     "save": "Enregistrer le produit",
     "saved": "Produit enregistré",
-    "chooseOne": "Choisissez une option"
+    "chooseOne": "Choisissez une option",
+    "purchaseFees": "Frais d'achat (transport, livraison…)",
+    "purchaseFeesHint": "Ce que l'achat vous a coûté en plus du prix des marchandises."
   },
   "detail": {
     "stock": "En stock",

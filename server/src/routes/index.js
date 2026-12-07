@@ -11,6 +11,7 @@ const merchant = require("express").Router();
 merchant.use(authenticate, requireActiveMerchant);
 merchant.use("/", require("../modules/catalog/catalog.routes"));
 merchant.use("/products", require("../modules/products/products.routes"));
+merchant.use("/supplies", require("../modules/supplies/supplies.routes"));
 router.use("/v1", merchant);
 
 module.exports = router;
