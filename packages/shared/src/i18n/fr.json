@@ -130,7 +130,12 @@
     "unknownOption": "Option inconnue",
     "purchaseRequired": "Prix d'achat nécessaire",
     "sameAsBase": "Doit contenir au moins 2 unités",
-    "tooHigh": "Doit être inférieur à 100 %"
+    "tooHigh": "Doit être inférieur à 100 %",
+    "ALLOCATION_MISMATCH": "La répartition ne correspond pas au total des frais.",
+    "INSUFFICIENT_STOCK": "Stock insuffisant : une partie de cette marchandise a déjà été vendue.",
+    "ALREADY_CANCELLED": "Cet achat est déjà annulé.",
+    "PRODUCT_ARCHIVED": "Ce produit est archivé.",
+    "futureDate": "La date ne peut pas être dans le futur."
   },
   "catalog": {
     "NATURE": {
@@ -185,7 +190,8 @@
     "out": "Rupture",
     "noStock": "Stock non saisi",
     "noPrice": "Prix non fixé",
-    "inStock": "en stock"
+    "inStock": "en stock",
+    "short": "Produit"
   },
   "form": {
     "title": "Nouveau produit",
@@ -294,5 +300,49 @@
     "purchase": "Dernier achat",
     "method": "Règle de prix",
     "archive": "Archiver le produit"
+  },
+  "supply": {
+    "title": "Nouvel achat",
+    "sub": "Ce que vous venez d'acheter : le stock et les coûts se mettent à jour.",
+    "supplier": "Fournisseur",
+    "supplierPlaceholder": "Ex. : Grossiste Mont-Bouët",
+    "lines": "Produits achetés",
+    "addLine": "+ Ajouter un produit",
+    "searchProduct": "Rechercher un produit",
+    "noProducts": "Créez d'abord vos produits.",
+    "boughtAs": "Acheté par",
+    "qty": "Quantité",
+    "unitPrice": "Prix de 1 × {{pk}}",
+    "remove": "Retirer",
+    "charges": "Frais de cet achat",
+    "chargesHint": "Payés une fois pour tout l'achat : G-STOCK les répartit entre les produits. Ne les saisissez pas aussi en dépense.",
+    "allocation": "Répartir les frais",
+    "BY_VALUE": "Selon la valeur",
+    "BY_QUANTITY": "Selon la quantité",
+    "MANUAL": "Manuelle",
+    "hint_BY_VALUE": "Un produit plus cher supporte plus de frais.",
+    "hint_BY_QUANTITY": "Chaque unité supporte la même part.",
+    "unitCost": "Coût de revient",
+    "fees": "Part des frais",
+    "avg": "Coût moyen",
+    "stockAfter": "Stock après",
+    "totalGoods": "Marchandises",
+    "totalCharges": "Frais",
+    "total": "Total de l'achat",
+    "save": "Enregistrer l'achat",
+    "saved": "Achat enregistré : le stock est à jour.",
+    "needLine": "Ajoutez au moins un produit avec sa quantité et son prix.",
+    "history": "Historique des achats",
+    "historyEmpty": "Aucun achat enregistré pour l'instant.",
+    "cancelled": "Annulé",
+    "products": "Produits : {{n}}",
+    "cancel": "Annuler cet achat",
+    "cancelReason": "Motif de l'annulation",
+    "cancelReasonPlaceholder": "Ex. : erreur de quantité",
+    "cancelConfirm": "Confirmer l'annulation",
+    "cancelDone": "Achat annulé : le stock a été corrigé.",
+    "cancelHint": "Le stock est retiré par un mouvement correctif. Impossible si la marchandise a déjà été vendue.",
+    "new": "Approvisionner",
+    "priceToReview": "Prix à revoir : le coût a augmenté."
   }
 }

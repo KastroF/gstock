@@ -83,6 +83,10 @@ export default function ProductDetailScreen({ navigation, route }: Props) {
             </Card>
           </Reveal>
 
+          <Reveal index={2}>
+            <Button variant="lime" label={t('supply.new')} onPress={() => navigation.navigate('SupplyForm', { productId: p._id })} />
+          </Reveal>
+
           {!p.stock.initialized ? <InitStock p={p} onSaved={(np) => onSaved(np, t('form.saved'))} /> : null}
 
           <Reveal index={2} style={{ gap: space.md }}>
@@ -198,6 +202,7 @@ function PriceCard({ p, pk, onSaved }: { p: Product; pk: Packaging; onSaved: (p:
         ) : null}
       </View>
       {pk.priceInfo?.belowCost ? <Banner tone="warn" text={t('form.belowCost')} /> : null}
+      {pk.priceToReview && !pk.priceInfo?.belowCost ? <Banner tone="warn" text={t('supply.priceToReview')} /> : null}
       {error ? <Banner text={error} /> : null}
       {editing ? (
         <View style={{ gap: space.sm }}>

@@ -21,4 +21,15 @@ declare module '@gstock/shared' {
   };
   export function describePrice(cost: number, price: number): PriceInfo;
   export function formatXaf(n: number, opts?: { symbol?: string }): string;
+  export type AllocationMethod = 'BY_VALUE' | 'BY_QUANTITY' | 'MANUAL';
+  export function allocate(total: number, weights: number[]): number[];
+  export function weightedAverageCost(p: { stockQty: number; stockCost: number; inQty: number; inCost: number }): number;
+  export function computeSupply(
+    lines: { qty: number; qtyInBase: number; unitPrice: number; manualCharges?: number }[],
+    charges?: number[],
+    method?: AllocationMethod,
+  ): {
+    lines: { lineTotal: number; qtyBase: number; allocatedCharges: number; unitCostBase: number }[];
+    totals: { goods: number; charges: number; grand: number };
+  };
 }

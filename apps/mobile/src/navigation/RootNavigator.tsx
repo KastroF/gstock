@@ -11,6 +11,9 @@ import PendingScreen from '../screens/PendingScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ProductFormScreen from '../screens/ProductFormScreen';
 import ProductDetailScreen from '../screens/ProductDetailScreen';
+import SupplyFormScreen from '../screens/SupplyFormScreen';
+import SuppliesScreen from '../screens/SuppliesScreen';
+import SupplyDetailScreen from '../screens/SupplyDetailScreen';
 
 export type AuthStackParams = { Welcome: undefined; Login: undefined; Register: undefined };
 
@@ -21,6 +24,9 @@ export type RootParams = AuthStackParams & {
   Home: undefined;
   ProductForm: undefined;
   ProductDetail: { id: string; created?: boolean };
+  SupplyForm: { productId?: string } | undefined;
+  Supplies: { notice?: string } | undefined;
+  SupplyDetail: { id: string };
 };
 const Stack = createNativeStackNavigator<RootParams>();
 
@@ -55,6 +61,9 @@ export default function RootNavigator() {
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="ProductForm" component={ProductFormScreen} />
           <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
+          <Stack.Screen name="SupplyForm" component={SupplyFormScreen} />
+          <Stack.Screen name="Supplies" component={SuppliesScreen} />
+          <Stack.Screen name="SupplyDetail" component={SupplyDetailScreen} />
         </>
       )}
     </Stack.Navigator>

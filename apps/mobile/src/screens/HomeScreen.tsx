@@ -64,7 +64,16 @@ export default function HomeScreen({ navigation }: Props) {
   return (
     <Screen
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.violet} />}
-      footer={<Button variant="lime" label={t('products.add')} onPress={() => navigation.navigate('ProductForm')} />}>
+      footer={
+        items && items.length > 0 ? (
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <Button variant="secondary" label={`+ ${t('products.short')}`} onPress={() => navigation.navigate('ProductForm')} style={{ flex: 1 }} />
+            <Button variant="lime" label={t('supply.new')} onPress={() => navigation.navigate('SupplyForm', {})} style={{ flex: 1.4 }} />
+          </View>
+        ) : (
+          <Button variant="lime" label={t('products.add')} onPress={() => navigation.navigate('ProductForm')} />
+        )
+      }>
       <Reveal index={0} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[{ fontSize: 13, color: colors.muted2 }, font.semibold]}>{structure?.name}</Text>
@@ -84,6 +93,9 @@ export default function HomeScreen({ navigation }: Props) {
           <Kpi label={t('products.kpiProducts')} value={qty(kpis.count)} />
           <Kpi label={t('products.kpiLow')} value={qty(kpis.low)} alert={kpis.low > 0} onPress={() => setLowOnly(true)} />
         </View>
+        <Pressable onPress={() => navigation.navigate('Supplies')} accessibilityRole="button" hitSlop={6}>
+          <Text style={[{ fontSize: 14, color: colors.lime }, font.bold]}>{`${t('supply.history')} →`}</Text>
+        </Pressable>
       </Reveal>
 
       {error ? <Banner text={error} /> : null}

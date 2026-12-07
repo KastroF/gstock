@@ -13,6 +13,7 @@ export type Packaging = {
   locked: boolean;
   active: boolean;
   costPrice: number | null;
+  priceToReview?: boolean;
   suggested?: number;
   priceInfo?: PriceInfo;
 };

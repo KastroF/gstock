@@ -39,24 +39,38 @@ async function raw<T>(path: string, init: RequestInit, token?: string): Promise<
   return body as T;
 }
 
-/** Appel à l'API ; un jeton expiré est rafraîchi une fois, sinon la session se ferme. */
+// Un seul rafraîchissement à la fois, partagé par les appels qui échouent ensemble.
+let refreshing: Promise<Tokens> | null = null;
+
+function refreshTokens(refreshToken: string) {
+  if (!refreshing) {
+    refreshing = raw<Tokens>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken }) }).finally(() => {
+      refreshing = null;
+    });
+  }
+  return refreshing;
+}
+
+/**
+ * Appel à l'API ; un jeton expiré est rafraîchi une fois. La session n'est
+ * fermée que si le serveur REFUSE le rafraîchissement (401/403) : une coupure
+ * réseau ou un serveur qui redémarre ne déconnecte jamais le commerçant.
+ */
 export async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
   const tokens = store?.get();
   try {
     return await raw<T>(path, init, tokens?.accessToken);
   } catch (e) {
     if (!(e instanceof ApiError) || e.status !== 401 || !tokens) throw e;
+    let fresh: Tokens;
     try {
-      const fresh = await raw<Tokens>('/auth/refresh', {
-        method: 'POST',
-        body: JSON.stringify({ refreshToken: tokens.refreshToken }),
-      });
-      store?.set(fresh);
-      return await raw<T>(path, init, fresh.accessToken);
+      fresh = await refreshTokens(tokens.refreshToken);
     } catch (err) {
-      store?.onExpired();
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) store?.onExpired();
       throw err;
     }
+    store?.set(fresh);
+    return await raw<T>(path, init, fresh.accessToken);
   }
 }
 
