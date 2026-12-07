@@ -6,6 +6,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Au-delà, la requête est abandonnée (le réveil d'un serveur Render gratuit prend ~1 min). */
+const TIMEOUT_MS = 75_000;
+
 export type Tokens = { accessToken: string; refreshToken: string };
 
 type TokenStore = {
@@ -21,9 +24,13 @@ export const bindTokenStore = (s: TokenStore) => {
 
 async function raw<T>(path: string, init: RequestInit, token?: string): Promise<T> {
   let res: Response;
+  // Délai maximal : un serveur qui se réveille (Render) ou un réseau mobile faible ne laisse jamais un écran vide.
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
     res = await fetch(API_URL + path, {
       ...init,
+      signal: ctrl.signal,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
@@ -31,10 +38,12 @@ async function raw<T>(path: string, init: RequestInit, token?: string): Promise<
       },
     });
   } catch {
-    // Pas de réseau : les écrans le signalent ; la file hors connexion viendra au sprint 4.
-    throw new ApiError('NETWORK', 0);
+    clearTimeout(timer);
+    // Pas de réseau, ou délai dépassé : statut 0, que la file hors connexion sait reconnaître.
+    throw new ApiError(ctrl.signal.aborted ? 'TIMEOUT' : 'NETWORK', 0);
   }
   const body = res.status === 204 ? null : await res.json().catch(() => null);
+  clearTimeout(timer);
   if (!res.ok) throw new ApiError(body?.error?.code || 'INTERNAL', res.status, body?.error?.details);
   return body as T;
 }

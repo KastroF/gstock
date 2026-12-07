@@ -14,7 +14,8 @@
     "hide": "Masquer",
     "next": "Continuer",
     "add": "Ajouter",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "slowServer": "Connexion au serveur… cela peut prendre jusqu'à une minute."
   },
   "language": {
     "title": "Choisissez votre langue",
@@ -160,7 +161,8 @@
     "CUSTOMER_REQUIRED": "Choisissez ou saisissez un client.",
     "OVERPAYMENT": "Le montant dépasse la dette du client.",
     "TAB_CLOSED": "Cette note est déjà fermée (payée ou annulée).",
-    "TAB_EMPTY": "La note est vide : ajoutez une consommation."
+    "TAB_EMPTY": "La note est vide : ajoutez une consommation.",
+    "TIMEOUT": "Le serveur met trop de temps à répondre. Réessayez dans un instant."
   },
   "catalog": {
     "NATURE": {

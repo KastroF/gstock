@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { computeCost, describePrice, suggestPrice, type MarginMethod } from '@gstock/shared';
@@ -11,6 +11,8 @@ import { money, optionLabel, pct, qty as fmtQty, toInt } from '../format';
 import { colors, font, radius, space } from '../theme/tokens';
 import type { RootParams } from '../navigation/RootNavigator';
 import { VoiceAssist, type Filled } from '../voice/VoiceAssist';
+import { readJSON, writeJSON } from '../offline/storage';
+import { useSession } from '../store/session';
 import type { ProductVoice } from '../voice/types';
 
 type Props = NativeStackScreenProps<RootParams, 'ProductForm'>;
@@ -59,14 +61,28 @@ export default function ProductFormScreen({ navigation }: Props) {
   const [initQty, setInitQty] = useState('');
   const [threshold, setThreshold] = useState('');
 
+  // Listes du commerce (natures, unités, catégories…) : la dernière copie connue s'affiche tout de suite,
+  // le serveur la met à jour ensuite. Sans copie, un message de chargement remplace l'écran vide.
+  const { structure } = useSession();
+  const cacheKey = `gstock.catalog.${structure?.id || 'none'}`;
   const load = async () => {
     setLoadError('');
+    let cached = false;
+    if (!options) {
+      const c = await readJSON<{ options: CatalogOptions; categories: Category[] } | null>(cacheKey, null);
+      if (c) {
+        cached = true;
+        setOptions(c.options);
+        setCategories(c.categories);
+      }
+    }
     try {
       const [o, c] = await Promise.all([productsApi.options(), productsApi.categories()]);
       setOptions(o);
       setCategories(c.items);
+      writeJSON(cacheKey, { options: o, categories: c.items });
     } catch (e) {
-      setLoadError(errorText(t, e));
+      if (!cached && !options) setLoadError(errorText(t, e));
     }
   };
   useEffect(() => {
@@ -321,6 +337,12 @@ export default function ProductFormScreen({ navigation }: Props) {
           </View>
         ) : null}
         {error ? <Banner text={error} /> : null}
+        {!options && !loadError ? (
+          <View style={{ alignItems: 'center', gap: space.md, paddingVertical: space.xl }}>
+            <ActivityIndicator color={colors.violet} size="large" />
+            <Body style={{ textAlign: 'center' }}>{t('common.slowServer')}</Body>
+          </View>
+        ) : null}
 
         {options && step === 1 ? (
           <>
